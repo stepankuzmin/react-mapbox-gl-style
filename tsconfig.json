@@ -9,5 +9,5 @@
     "jsx": "react-jsx",
     "outDir": "dist"
   },
-  "include": ["*.tsx"]
+  "include": ["*.tsx", "*.d.ts"]
 }

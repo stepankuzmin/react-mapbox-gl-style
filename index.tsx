@@ -5,11 +5,11 @@ import React, {createContext, useContext} from 'react';
 const DefaultEventPriority = 32;
 
 // A node in the style tree that gets converted to Mapbox Style JSON
-type StyleNode = {type: string; props: Record<string, unknown>; children: StyleNode[]};
-
-interface Container {
-    current: StyleNode | null;
-}
+type StyleNode = {
+    type: 'style' | 'source' | 'layer';
+    props: Record<string, unknown>;
+    children: StyleNode[]
+};
 
 // Persistence mode reconciler - tree is replaced atomically on updates
 const reconciler = ReactReconciler({
@@ -17,13 +17,13 @@ const reconciler = ReactReconciler({
     supportsMutation: false,
     supportsPersistence: true,
 
-    createInstance(type: string, props: Record<string, unknown>): StyleNode {
+    createInstance(type: StyleNode['type'], props: Record<string, unknown>): StyleNode {
         const {children: _, ...rest} = props;
         return {type, props: rest, children: []};
     },
 
-    createTextInstance(text: string): StyleNode {
-        return {type: 'text', props: {value: text}, children: []};
+    createTextInstance() {
+        throw new Error('Text nodes are not supported');
     },
 
     // Called during initial render to build parent-child relationships
@@ -40,8 +40,8 @@ const reconciler = ReactReconciler({
 
     finalizeContainerChildren() {},
 
-    replaceContainerChildren(container: Container, newChildren: StyleNode[]) {
-        container.current = newChildren[0] || null;
+    replaceContainerChildren(container: {children: StyleNode[]}, newChildren: StyleNode[]) {
+        container.children = newChildren;
     },
 
     // Clone node with new props/children for updates
@@ -89,11 +89,15 @@ const reconciler = ReactReconciler({
 
 // Simple render function
 function render(element: React.ReactElement): StyleNode | null {
-    const container: Container = {current: null};
-    const root = reconciler.createContainer(container, 0, null, false, null, '', () => {}, () => {}, () => {}, null);
+    // Container is a temporary holder - we extract children[0] as the result
+    const container = {children: [] as StyleNode[]};
+    const root = reconciler.createContainer(
+        container, 0, null, false, null, '',
+        () => {}, () => {}, () => {}, () => {}, null
+    );
     reconciler.updateContainerSync(element, root, null);
     reconciler.flushSyncWork();
-    return container.current;
+    return container.children[0] || null;
 }
 
 // Convert style node tree to Mapbox Style JSON
