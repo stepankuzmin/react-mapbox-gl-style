@@ -1,81 +1,12 @@
 import {describe, it} from 'node:test';
 import assert from 'node:assert/strict';
 import {createContext, useContext} from 'react';
-import {render, Style, Source, Layer} from './index.js';
+import {render} from './render.js';
+import {Style} from './components/Style.js';
+import {Source} from './components/Source.js';
+import {Layer} from './components/Layer.js';
 
-describe('React Mapbox GL Styles Reconciler', () => {
-    describe('Basic rendering', () => {
-        it('should render an empty style', () => {
-            const json = render(<Style />);
-
-            assert.deepEqual(json, {
-                version: 8,
-                sources: {},
-                layers: []
-            });
-        });
-
-        it('should render style with custom version', () => {
-            const json = render(<Style version={9} />);
-
-            assert.equal(json.version, 9);
-        });
-
-        it('should render style with a source', () => {
-            const json = render(
-                <Style>
-                    <Source id="test-source" type="vector" url="mapbox://test" />
-                </Style>
-            );
-
-            assert.deepEqual(json.sources, {
-                'test-source': {
-                    type: 'vector',
-                    url: 'mapbox://test'
-                }
-            });
-            assert.deepEqual(json.layers, []);
-        });
-
-        it('should render style with a layer', () => {
-            const json = render(
-                <Style>
-                    <Layer
-                        id="background"
-                        type="background"
-                        paint={{'background-color': '#000000'}}
-                    />
-                </Style>
-            );
-
-            assert.equal((json.layers as unknown[]).length, 1);
-            assert.equal((json.layers as any[])[0].id, 'background');
-            assert.equal((json.layers as any[])[0].type, 'background');
-            assert.deepEqual((json.layers as any[])[0].paint, {'background-color': '#000000'});
-        });
-
-        it('should render style with multiple children', () => {
-            const json = render(
-                <Style>
-                    <Source id="mapbox-streets" type="vector" url="mapbox://mapbox.mapbox-streets-v8" />
-                    <Layer id="background" type="background" paint={{'background-color': '#f8f4f0'}} />
-                    <Layer id="water" type="fill" source="mapbox-streets" paint={{'fill-color': '#a0cfdf'}} />
-                </Style>
-            );
-
-            assert.deepEqual(json.sources, {
-                'mapbox-streets': {
-                    type: 'vector',
-                    url: 'mapbox://mapbox.mapbox-streets-v8'
-                }
-            });
-            assert.equal((json.layers as unknown[]).length, 2);
-            assert.equal((json.layers as any[])[0].id, 'background');
-            assert.equal((json.layers as any[])[1].id, 'water');
-        });
-    });
-
-
+describe('Integration tests', () => {
     describe('React Context integration', () => {
         it('should work with React Context', () => {
             const ThemeContext = createContext({color: '#default'});
@@ -127,7 +58,7 @@ describe('React Mapbox GL Styles Reconciler', () => {
                 return (
                     <Style>
                         <Layer id="background" type="background" paint={{'background-color': '#000'}} />
-                        {showWater && <Layer id="water" type="fill" paint={{'fill-color': '#00f'}} />}
+                        {showWater && <Layer id="water" type="fill" source="water-source" paint={{'fill-color': '#00f'}} />}
                     </Style>
                 );
             }
@@ -202,45 +133,7 @@ describe('React Mapbox GL Styles Reconciler', () => {
         });
     });
 
-    describe('Error handling', () => {
-        it('should filter out text nodes', () => {
-            const json = render(<Style>Text content not allowed</Style> as any);
-            assert.deepEqual(json.layers, []);
-        });
-    });
-
-    describe('Props handling', () => {
-        it('should not include children in props', () => {
-            const json = render(
-                <Style>
-                    <Source id="test" type="vector" />
-                </Style>
-            );
-
-            const source = (json.sources as any)['test'];
-            assert.equal(source.hasOwnProperty('children'), false);
-        });
-
-        it('should preserve all valid props on layers', () => {
-            const json = render(
-                <Style>
-                    <Layer
-                        id="complex"
-                        type="fill"
-                        source="test-source"
-                        paint={{'fill-color': '#fff', 'fill-opacity': 0.8}}
-                    />
-                </Style>
-            );
-
-            assert.equal((json.layers as any[])[0].id, 'complex');
-            assert.equal((json.layers as any[])[0].type, 'fill');
-            assert.equal((json.layers as any[])[0].source, 'test-source');
-            assert.deepEqual((json.layers as any[])[0].paint, {'fill-color': '#fff', 'fill-opacity': 0.8});
-        });
-    });
-
-    describe('Integration tests', () => {
+    describe('Complete realistic example', () => {
         it('should produce valid Mapbox GL style from realistic example', () => {
             const ThemeContext = createContext({water: '#a0cfdf', background: '#f8f4f0'});
 

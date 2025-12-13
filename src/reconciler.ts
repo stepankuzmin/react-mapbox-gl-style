@@ -1,18 +1,11 @@
 import ReactReconciler from 'react-reconciler';
-import React from 'react';
+import type {StyleNode} from './types.js';
 
 // DefaultEventPriority from react-reconciler/constants
 const DefaultEventPriority = 32;
 
-// Internal node in the style tree
-type StyleNode = {
-    type: 'style' | 'source' | 'layer';
-    props: Record<string, unknown>;
-    children: StyleNode[]
-};
-
 // Persistence mode reconciler - tree is replaced atomically on updates
-const reconciler = ReactReconciler({
+export const reconciler = ReactReconciler({
     isPrimaryRenderer: true,
     supportsMutation: false,
     supportsPersistence: true,
@@ -86,54 +79,3 @@ const reconciler = ReactReconciler({
     afterActiveInstanceBlur() {},
     supportsHydration: false,
 } as any);
-
-export function render(element: React.ReactElement): Record<string, unknown> {
-    const container = {children: [] as StyleNode[]};
-    const root = reconciler.createContainer(
-        container,
-        0,     // tag
-        null,  // hydrationCallbacks
-        false, // isStrictMode
-        null,  // concurrentUpdatesByDefaultOverride
-        '',    // identifierPrefix
-        () => {}, // onUncaughtError
-        () => {}, // onCaughtError
-        () => {}, // onRecoverableError
-        () => {}, // transitionCallbacks
-        null   // formState
-    );
-    reconciler.updateContainerSync(element, root, null);
-    reconciler.flushSyncWork();
-
-    const node = container.children[0];
-
-    if (!node || node.type !== 'style') {
-        return {version: 8, sources: {}, layers: []};
-    }
-
-    const sources: Record<string, unknown> = {};
-    const layers: unknown[] = [];
-
-    for (const child of node.children) {
-        if (child.type === 'source') {
-            const {id, ...rest} = child.props as {id: string};
-            sources[id] = rest;
-        } else if (child.type === 'layer') {
-            layers.push(child.props);
-        }
-    }
-
-    return {version: node.props.version, sources, layers};
-}
-
-export function Style({version = 8, children}: {version?: number; children?: React.ReactNode}) {
-    return React.createElement('style', {version}, children);
-}
-
-export function Source({id, type, url}: {id: string; type: string; url?: string}) {
-    return React.createElement('source', {id, type, url});
-}
-
-export function Layer({id, type, source, paint}: {id: string; type: string; source?: string; paint?: Record<string, unknown>}) {
-    return React.createElement('layer', {id, type, source, paint});
-}

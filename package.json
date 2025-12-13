@@ -5,14 +5,15 @@
   "description": "Mapbox GL Styles Component Library",
   "author": "Stepan Kuzmin",
   "type": "module",
-  "main": "index.js",
+  "main": "src/index.ts",
   "scripts": {
-    "start": "tsx index.tsx",
+    "start": "tsx src/index.ts",
     "tsc": "tsc",
-    "test": "tsx --test index.test.tsx",
-    "test:watch": "tsx --test --watch index.test.tsx"
+    "test": "tsx --test 'src/**/*.test.{ts,tsx}'",
+    "test:watch": "tsx --test --watch 'src/**/*.test.{ts,tsx}'"
   },
   "devDependencies": {
+    "@types/geojson": "^7946.0.16",
     "@types/node": "^25.0.1",
     "@types/react": "^19.2.7",
     "@types/react-reconciler": "^0.32.3",
@@ -20,5 +21,8 @@
     "react-reconciler": "^0.33.0",
     "tsx": "^4.21.0",
     "typescript": "^5.9.3"
+  },
+  "dependencies": {
+    "@mapbox/mapbox-gl-style-spec": "^14.17.0"
   }
 }

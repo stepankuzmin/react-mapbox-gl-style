@@ -1,9 +1,10 @@
 {
   "compilerOptions": {
     "target": "ES2022",
-    "module": "NodeNext",
-    "moduleResolution": "NodeNext",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
     "esModuleInterop": true,
+    "allowSyntheticDefaultImports": true,
     "forceConsistentCasingInFileNames": true,
 
     "jsx": "react-jsx",
@@ -18,8 +19,12 @@
     "allowUnreachableCode": false,
     "allowUnusedLabels": false,
 
-    "skipLibCheck": true
+    "skipLibCheck": true,
+    "baseUrl": ".",
+    "paths": {
+      "@mapbox/mapbox-gl-style-spec": ["./node_modules/@mapbox/mapbox-gl-style-spec/types.ts"]
+    }
   },
-  "include": ["**/*.ts", "**/*.tsx"],
+  "include": ["src/**/*.ts", "src/**/*.tsx", "react-reconciler-augment.d.ts"],
   "exclude": ["node_modules", "dist"]
 }
