@@ -7,7 +7,9 @@
   "main": "index.js",
   "scripts": {
     "start": "tsx index.tsx",
-    "tsc": "tsc"
+    "tsc": "tsc",
+    "test": "tsx --test index.test.tsx",
+    "test:watch": "tsx --test --watch index.test.tsx"
   },
   "devDependencies": {
     "@types/node": "^25.0.1",

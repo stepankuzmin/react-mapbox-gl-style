@@ -1,5 +1,5 @@
 import ReactReconciler from 'react-reconciler';
-import React, {createContext, useContext} from 'react';
+import React from 'react';
 
 // DefaultEventPriority from react-reconciler/constants
 const DefaultEventPriority = 32;
@@ -87,9 +87,7 @@ const reconciler = ReactReconciler({
     supportsHydration: false,
 } as any);
 
-// Simple render function
-function render(element: React.ReactElement): StyleNode | null {
-    // Container is a temporary holder - we extract children[0] as the result
+export function render(element: React.ReactElement): StyleNode | null {
     const container = {children: [] as StyleNode[]};
     const root = reconciler.createContainer(
         container, 0, null, false, null, '',
@@ -100,8 +98,7 @@ function render(element: React.ReactElement): StyleNode | null {
     return container.children[0] || null;
 }
 
-// Convert style node tree to Mapbox Style JSON
-function toStyleJSON(node: StyleNode): Record<string, unknown> {
+export function toStyleJSON(node: StyleNode): Record<string, unknown> {
     if (node.type !== 'style') {
         return {type: node.type, props: node.props};
     }
@@ -121,46 +118,14 @@ function toStyleJSON(node: StyleNode): Record<string, unknown> {
     return {version: node.props.version, sources, layers};
 }
 
-// --- Public components (wrappers around internal host elements) ---
-
-function Style({version = 8, children}: {version?: number; children?: React.ReactNode}) {
+export function Style({version = 8, children}: {version?: number; children?: React.ReactNode}) {
     return React.createElement('style', {version}, children);
 }
 
-function Source({id, type, url}: {id: string; type: string; url?: string}) {
+export function Source({id, type, url}: {id: string; type: string; url?: string}) {
     return React.createElement('source', {id, type, url});
 }
 
-function Layer({id, type, source, paint}: {id: string; type: string; source?: string; paint?: Record<string, unknown>}) {
+export function Layer({id, type, source, paint}: {id: string; type: string; source?: string; paint?: Record<string, unknown>}) {
     return React.createElement('layer', {id, type, source, paint});
 }
-
-// --- Example usage with Context and conditional rendering ---
-
-const ThemeContext = createContext({water: '#a0cfdf', background: '#f8f4f0'});
-
-function BackgroundLayer() {
-    const theme = useContext(ThemeContext);
-    return <Layer id="background" type="background" paint={{'background-color': theme.background}} />;
-}
-
-function WaterLayer({visible}: {visible: boolean}) {
-    const theme = useContext(ThemeContext);
-    if (!visible) return null;
-    return <Layer id="water" type="fill" source="mapbox-streets" paint={{'fill-color': theme.water}} />;
-}
-
-// Render with custom theme via Context
-const darkTheme = {water: '#1a365d', background: '#1a202c'};
-
-const result = render(
-    <ThemeContext.Provider value={darkTheme}>
-        <Style>
-            <Source id="mapbox-streets" type="vector" url="mapbox://mapbox.mapbox-streets-v8" />
-            <BackgroundLayer />
-            <WaterLayer visible={true} />
-        </Style>
-    </ThemeContext.Provider>
-);
-
-if (result) console.log(JSON.stringify(toStyleJSON(result), null, 2));
