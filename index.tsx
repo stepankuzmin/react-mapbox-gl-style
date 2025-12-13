@@ -90,8 +90,17 @@ const reconciler = ReactReconciler({
 export function render(element: React.ReactElement): StyleNode | null {
     const container = {children: [] as StyleNode[]};
     const root = reconciler.createContainer(
-        container, 0, null, false, null, '',
-        () => {}, () => {}, () => {}, () => {}, null
+        container,
+        0,     // tag
+        null,  // hydrationCallbacks
+        false, // isStrictMode
+        null,  // concurrentUpdatesByDefaultOverride
+        '',    // identifierPrefix
+        () => {}, // onUncaughtError
+        () => {}, // onCaughtError
+        () => {}, // onRecoverableError
+        () => {}, // transitionCallbacks
+        null   // formState
     );
     reconciler.updateContainerSync(element, root, null);
     reconciler.flushSyncWork();
