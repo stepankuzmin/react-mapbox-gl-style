@@ -1,16 +1,45 @@
 {
   "name": "mapbox-gl-styles-react",
   "version": "0.0.1",
-  "private": true,
-  "description": "Mapbox GL Styles Component Library",
+  "description": "React custom renderer for Mapbox GL Style Specification",
   "author": "Stepan Kuzmin",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/stepankuzmin/react-mapbox-gl-style.git"
+  },
+  "keywords": [
+    "react",
+    "mapbox",
+    "mapbox-gl",
+    "styles",
+    "reconciler",
+    "renderer"
+  ],
+  "homepage": "https://github.com/stepankuzmin/react-mapbox-gl-style#readme",
   "type": "module",
-  "main": "src/index.ts",
-  "scripts": {
-    "start": "tsx src/index.ts",
-    "tsc": "tsc",
-    "test": "tsx --test 'src/**/*.test.{ts,tsx}'",
-    "test:watch": "tsx --test --watch 'src/**/*.test.{ts,tsx}'"
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.mts",
+      "default": "./dist/index.mjs"
+    },
+    "./package.json": "./package.json"
+  },
+  "sideEffects": false,
+  "files": [
+    "dist",
+    "react-reconciler-augment.d.ts",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "peerDependencies": {
+    "react": ">=18.0.0"
+  },
+  "dependencies": {
+    "@mapbox/mapbox-gl-style-spec": "^14.17.0",
+    "react-reconciler": "^0.33.0"
   },
   "devDependencies": {
     "@types/geojson": "^7946.0.16",
@@ -18,11 +47,16 @@
     "@types/react": "^19.2.7",
     "@types/react-reconciler": "^0.32.3",
     "react": "^19.2.3",
-    "react-reconciler": "^0.33.0",
+    "tsdown": "^0.17.3",
     "tsx": "^4.21.0",
     "typescript": "^5.9.3"
   },
-  "dependencies": {
-    "@mapbox/mapbox-gl-style-spec": "^14.17.0"
+  "scripts": {
+    "build": "tsdown",
+    "dev": "tsdown --watch",
+    "prepublishOnly": "npm test && npm run build",
+    "test": "tsx --test 'src/**/*.test.{ts,tsx}'",
+    "test:watch": "tsx --test --watch 'src/**/*.test.{ts,tsx}'",
+    "tsc": "tsc --noEmit"
   }
 }

@@ -5,6 +5,6 @@ export interface StyleProps {
     children?: ReactNode;
 }
 
-export function Style({version = 8, children}: StyleProps) {
+export function Style({version = 8, children}: StyleProps): React.ReactElement {
     return React.createElement('style', {version}, children);
 }
