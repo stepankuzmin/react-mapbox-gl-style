@@ -4,7 +4,7 @@ import React from 'react';
 // DefaultEventPriority from react-reconciler/constants
 const DefaultEventPriority = 32;
 
-// A node in the style tree that gets converted to Mapbox Style JSON
+// Internal node in the style tree
 type StyleNode = {
     type: 'style' | 'source' | 'layer';
     props: Record<string, unknown>;
@@ -87,7 +87,7 @@ const reconciler = ReactReconciler({
     supportsHydration: false,
 } as any);
 
-export function render(element: React.ReactElement): StyleNode | null {
+export function render(element: React.ReactElement): Record<string, unknown> {
     const container = {children: [] as StyleNode[]};
     const root = reconciler.createContainer(
         container,
@@ -104,12 +104,11 @@ export function render(element: React.ReactElement): StyleNode | null {
     );
     reconciler.updateContainerSync(element, root, null);
     reconciler.flushSyncWork();
-    return container.children[0] || null;
-}
 
-export function toStyleJSON(node: StyleNode): Record<string, unknown> {
-    if (node.type !== 'style') {
-        return {type: node.type, props: node.props};
+    const node = container.children[0];
+
+    if (!node || node.type !== 'style') {
+        return {version: 8, sources: {}, layers: []};
     }
 
     const sources: Record<string, unknown> = {};
