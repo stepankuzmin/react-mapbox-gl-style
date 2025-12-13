@@ -4,11 +4,22 @@
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
     "esModuleInterop": true,
-    "strict": true,
-    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+
     "jsx": "react-jsx",
     "noEmit": true,
-    "typeRoots": ["./node_modules/@types"]
+
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "allowUnreachableCode": false,
+    "allowUnusedLabels": false,
+
+    "skipLibCheck": true
   },
-  "include": ["index.tsx", "react-reconciler.d.ts"]
+  "include": ["**/*.ts", "**/*.tsx"],
+  "exclude": ["node_modules", "dist"]
 }

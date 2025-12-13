@@ -1,6 +1,7 @@
 {
   "name": "mapbox-gl-styles-react",
-  "version": "1.0.0",
+  "version": "0.0.1",
+  "private": true,
   "description": "Mapbox GL Styles Component Library",
   "author": "Stepan Kuzmin",
   "type": "module",

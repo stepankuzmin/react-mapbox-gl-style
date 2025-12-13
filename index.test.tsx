@@ -1,6 +1,6 @@
 import {describe, it} from 'node:test';
 import assert from 'node:assert/strict';
-import React, {createContext, useContext} from 'react';
+import {createContext, useContext} from 'react';
 import {render, toStyleJSON, Style, Source, Layer} from './index.js';
 
 describe('React Mapbox GL Styles Reconciler', () => {
