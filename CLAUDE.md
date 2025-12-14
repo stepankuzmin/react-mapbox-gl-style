@@ -8,10 +8,17 @@ This is an experimental React custom renderer for Mapbox GL styles using React R
 
 ## Commands
 
-- **Run the example**: `npm start` - Executes index.tsx which demonstrates the renderer
+- **Lint**: `npm run lint` - Runs ESLint with typescript-eslint and stylistic rules
 - **Type check**: `npm run tsc` - Runs TypeScript compiler to check types
 - **Run tests**: `npm test` - Runs all unit tests using Node's built-in test runner
 - **Watch tests**: `npm run test:watch` - Runs tests in watch mode for development
+
+## Workflow
+
+After every completed change, run:
+```bash
+npm run tsc && npm run lint -- --fix
+```
 
 ## Architecture
 
