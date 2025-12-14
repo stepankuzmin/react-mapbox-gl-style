@@ -1,8 +1,8 @@
-import React from 'react'
-import type {LayerSpecification} from '@mapbox/mapbox-gl-style-spec/types.ts'
+import React from 'react';
+import type {LayerSpecification} from '@mapbox/mapbox-gl-style-spec/types.ts';
 
-export type LayerProps = LayerSpecification
+export type LayerProps = LayerSpecification;
 
 export function Layer(props: LayerProps): React.ReactElement {
-  return React.createElement('layer', props as object)
+  return React.createElement('layer', props as object);
 }

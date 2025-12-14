@@ -1,58 +1,58 @@
-import {describe, it} from 'node:test'
-import assert from 'node:assert/strict'
-import {render} from '../render.js'
-import {Style} from './Style.js'
-import {Source} from './Source.js'
+import {describe, it} from 'node:test';
+import assert from 'node:assert/strict';
+import {render} from '../render.js';
+import {Style} from './Style.js';
+import {Source} from './Source.js';
 
 describe('Source component', () => {
   it('should create a vector source', () => {
     const json = render(
       <Style>
         <Source id="test-source" type="vector" url="mapbox://test" />
-      </Style>,
-    )
+      </Style>
+    );
 
     assert.deepEqual(json.sources['test-source'], {
       type: 'vector',
-      url: 'mapbox://test',
-    })
-  })
+      url: 'mapbox://test'
+    });
+  });
 
   it('should create a raster source', () => {
     const json = render(
       <Style>
         <Source id="raster-source" type="raster" tiles={['https://example.com/{z}/{x}/{y}.png']} />
-      </Style>,
-    )
+      </Style>
+    );
 
     assert.deepEqual(json.sources['raster-source'], {
       type: 'raster',
-      tiles: ['https://example.com/{z}/{x}/{y}.png'],
-    })
-  })
+      tiles: ['https://example.com/{z}/{x}/{y}.png']
+    });
+  });
 
   it('should not include children in props', () => {
     const json = render(
       <Style>
         <Source id="test" type="vector" />
-      </Style>,
-    )
+      </Style>
+    );
 
-    assert.ok(json.sources['test'])
-    assert.equal('children' in json.sources['test'], false)
-  })
+    assert.ok(json.sources['test']);
+    assert.equal('children' in json.sources['test'], false);
+  });
 
   it('should support multiple sources', () => {
     const json = render(
       <Style>
         <Source id="source1" type="vector" url="mapbox://one" />
         <Source id="source2" type="vector" url="mapbox://two" />
-      </Style>,
-    )
+      </Style>
+    );
 
     assert.deepEqual(json.sources, {
       source1: {type: 'vector', url: 'mapbox://one'},
-      source2: {type: 'vector', url: 'mapbox://two'},
-    })
-  })
-})
+      source2: {type: 'vector', url: 'mapbox://two'}
+    });
+  });
+});

@@ -1,4 +1,4 @@
-import React, {type ReactNode} from 'react'
+import React, {type ReactNode} from 'react';
 
 export interface StyleProps {
   version?: number
@@ -6,5 +6,5 @@ export interface StyleProps {
 }
 
 export function Style({version = 8, children}: StyleProps): React.ReactElement {
-  return React.createElement('style', {version}, children)
+  return React.createElement('style', {version}, children);
 }

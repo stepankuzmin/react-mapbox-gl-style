@@ -21,6 +21,8 @@ export default tseslint.config(
         argsIgnorePattern: '^_',
         varsIgnorePattern: '^_',
       }],
+      '@stylistic/semi': ['error', 'always'],
+      '@stylistic/comma-dangle': ['error', 'never'],
       '@stylistic/object-curly-spacing': ['error', 'never'],
     },
   },

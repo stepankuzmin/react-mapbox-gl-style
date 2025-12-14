@@ -35,8 +35,7 @@ npm run tsc && npm run lint -- --fix
 
 ### File Structure
 
-- `src/types.ts` - StyleNode type (internal tree representation)
-- `src/reconciler.ts` - React Reconciler in persistence mode
+- `src/reconciler.ts` - React Reconciler in persistence mode, StyleNode type
 - `src/render.ts` - Entry point: React element → Mapbox GL Style JSON
 - `src/components/` - Public components: Style, Source, Layer
 
