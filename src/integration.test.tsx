@@ -49,7 +49,9 @@ describe('Integration tests', () => {
                 </ColorContext.Provider>
             );
 
-            assert.deepEqual((json.layers as any[])[0].paint, {'background-color': '#ffffff', 'background-opacity': 0.5});
+            assert.deepEqual(json.layers, [
+                {id: 'styled', type: 'background', paint: {'background-color': '#ffffff', 'background-opacity': 0.5}}
+            ]);
         });
     });
 

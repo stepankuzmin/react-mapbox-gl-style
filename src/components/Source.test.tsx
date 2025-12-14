@@ -38,8 +38,8 @@ describe('Source component', () => {
             </Style>
         );
 
-        const source = (json.sources as any)['test'];
-        assert.equal(source.hasOwnProperty('children'), false);
+        assert.ok(json.sources['test']);
+        assert.equal('children' in json.sources['test'], false);
     });
 
     it('should support multiple sources', () => {

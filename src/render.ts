@@ -6,6 +6,7 @@ import type {StyleNode} from './types.js';
 
 export function render(element: ReactElement): StyleSpecification {
     const container = {children: [] as StyleNode[]};
+    let renderError: unknown;
     const root = reconciler.createContainer(
         container,
         0,     // tag
@@ -13,8 +14,8 @@ export function render(element: ReactElement): StyleSpecification {
         false, // isStrictMode
         null,  // concurrentUpdatesByDefaultOverride
         '',    // identifierPrefix
-        () => {}, // onUncaughtError
-        () => {}, // onCaughtError
+        (error: unknown) => { renderError = error; }, // onUncaughtError
+        (error: unknown) => { renderError = error; }, // onCaughtError
         () => {}, // onRecoverableError
         () => {}, // transitionCallbacks
         null   // formState
@@ -22,18 +23,23 @@ export function render(element: ReactElement): StyleSpecification {
     reconciler.updateContainerSync(element, root, null);
     reconciler.flushSyncWork();
 
+    if (renderError) {
+        throw renderError;
+    }
+
     const [node, ...rest] = container.children;
 
     if (!node) {
-        throw new Error('render() requires a <Style> component as root');
+        throw new Error('Root element must be a <Style> component');
     }
 
     if (rest.length > 0) {
-        throw new Error('render() accepts only one root element, got ' + container.children.length);
+        throw new Error('Only one root element allowed, got ' + container.children.length);
     }
 
     if (node.type !== 'style') {
-        throw new Error('render() requires a <Style> component as root, got <' + node.type + '>');
+        const name = node.type.charAt(0).toUpperCase() + node.type.slice(1);
+        throw new Error('Root element must be a <Style> component, got <' + name + '>');
     }
 
     const sources: {[id: string]: SourceSpecification} = {};

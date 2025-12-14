@@ -84,29 +84,29 @@ describe('render', () => {
 
     it('should throw on text nodes', () => {
         assert.throws(
-            () => render(<Style>Text content not allowed</Style> as any),
-            {message: 'render() requires a <Style> component as root'}
+            () => render(<Style>Text content not allowed</Style>),
+            {message: 'Text nodes are not supported'}
         );
     });
 
     it('should throw if root is not a Style component', () => {
         assert.throws(
-            () => render(<Layer id="test" type="background" /> as any),
-            {message: 'render() requires a <Style> component as root, got <layer>'}
+            () => render(<Layer id="test" type="background" />),
+            {message: 'Root element must be a <Style> component, got <Layer>'}
         );
     });
 
     it('should throw if root is a Source component', () => {
         assert.throws(
-            () => render(<Source id="test" type="vector" /> as any),
-            {message: 'render() requires a <Style> component as root, got <source>'}
+            () => render(<Source id="test" type="vector" />),
+            {message: 'Root element must be a <Style> component, got <Source>'}
         );
     });
 
     it('should throw if multiple root elements are passed', () => {
         assert.throws(
-            () => render(<><Style /><Style /></> as any),
-            {message: 'render() accepts only one root element, got 2'}
+            () => render(<><Style /><Style /></>),
+            {message: 'Only one root element allowed, got 2'}
         );
     });
 });
