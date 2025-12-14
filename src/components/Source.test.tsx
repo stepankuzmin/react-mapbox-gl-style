@@ -25,10 +25,10 @@ describe('Source component', () => {
             </Style>
         );
 
-        const source = json.sources['raster-source'];
-        assert.ok(source);
-        assert.equal(source.type, 'raster');
-        assert.deepEqual((source as any).tiles, ['https://example.com/{z}/{x}/{y}.png']);
+        assert.deepEqual(json.sources['raster-source'], {
+            type: 'raster',
+            tiles: ['https://example.com/{z}/{x}/{y}.png']
+        });
     });
 
     it('should not include children in props', () => {
@@ -50,8 +50,9 @@ describe('Source component', () => {
             </Style>
         );
 
-        assert.ok(json.sources['source1']);
-        assert.ok(json.sources['source2']);
-        assert.equal(Object.keys(json.sources as object).length, 2);
+        assert.deepEqual(json.sources, {
+            source1: {type: 'vector', url: 'mapbox://one'},
+            source2: {type: 'vector', url: 'mapbox://two'}
+        });
     });
 });

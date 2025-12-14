@@ -16,9 +16,9 @@ describe('Layer component', () => {
             </Style>
         );
 
-        assert.equal((json.layers as any[])[0].id, 'background');
-        assert.equal((json.layers as any[])[0].type, 'background');
-        assert.deepEqual((json.layers as any[])[0].paint, {'background-color': '#000000'});
+        assert.deepEqual(json.layers, [
+            {id: 'background', type: 'background', paint: {'background-color': '#000000'}}
+        ]);
     });
 
     it('should create a fill layer with source', () => {
@@ -33,9 +33,9 @@ describe('Layer component', () => {
             </Style>
         );
 
-        assert.equal((json.layers as any[])[0].id, 'water');
-        assert.equal((json.layers as any[])[0].type, 'fill');
-        assert.equal((json.layers as any[])[0].source, 'mapbox-streets');
+        assert.deepEqual(json.layers, [
+            {id: 'water', type: 'fill', source: 'mapbox-streets', paint: {'fill-color': '#a0cfdf'}}
+        ]);
     });
 
     it('should preserve all valid props on layers', () => {
@@ -50,10 +50,9 @@ describe('Layer component', () => {
             </Style>
         );
 
-        assert.equal((json.layers as any[])[0].id, 'complex');
-        assert.equal((json.layers as any[])[0].type, 'fill');
-        assert.equal((json.layers as any[])[0].source, 'test-source');
-        assert.deepEqual((json.layers as any[])[0].paint, {'fill-color': '#fff', 'fill-opacity': 0.8});
+        assert.deepEqual(json.layers, [
+            {id: 'complex', type: 'fill', source: 'test-source', paint: {'fill-color': '#fff', 'fill-opacity': 0.8}}
+        ]);
     });
 
     it('should support multiple layers', () => {
@@ -64,8 +63,9 @@ describe('Layer component', () => {
             </Style>
         );
 
-        assert.equal((json.layers as unknown[]).length, 2);
-        assert.equal((json.layers as any[])[0].id, 'layer1');
-        assert.equal((json.layers as any[])[1].id, 'layer2');
+        assert.deepEqual(json.layers, [
+            {id: 'layer1', type: 'background', paint: {'background-color': '#000'}},
+            {id: 'layer2', type: 'background', paint: {'background-color': '#fff'}}
+        ]);
     });
 });

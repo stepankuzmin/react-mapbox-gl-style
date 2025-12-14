@@ -7,12 +7,12 @@ import {Source} from './Source.js';
 describe('Style component', () => {
     it('should create a style element with default version 8', () => {
         const json = render(<Style />);
-        assert.equal(json.version, 8);
+        assert.deepEqual(json, {version: 8, sources: {}, layers: []});
     });
 
     it('should accept custom version', () => {
         const json = render(<Style version={9} />);
-        assert.equal(json.version, 9);
+        assert.deepEqual(json, {version: 9, sources: {}, layers: []});
     });
 
     it('should handle children', () => {
@@ -21,7 +21,7 @@ describe('Style component', () => {
                 <Source id="test" type="vector" />
             </Style>
         );
-        assert.ok(json.sources['test']);
+        assert.deepEqual(json.sources, {test: {type: 'vector'}});
     });
 
     it('should handle null children', () => {

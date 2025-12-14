@@ -19,7 +19,11 @@ describe('render', () => {
     it('should render style with custom version', () => {
         const json = render(<Style version={9} />);
 
-        assert.equal(json.version, 9);
+        assert.deepEqual(json, {
+            version: 9,
+            sources: {},
+            layers: []
+        });
     });
 
     it('should render style with a source', () => {
@@ -49,10 +53,9 @@ describe('render', () => {
             </Style>
         );
 
-        assert.equal((json.layers as unknown[]).length, 1);
-        assert.equal((json.layers as any[])[0].id, 'background');
-        assert.equal((json.layers as any[])[0].type, 'background');
-        assert.deepEqual((json.layers as any[])[0].paint, {'background-color': '#000000'});
+        assert.deepEqual(json.layers, [
+            {id: 'background', type: 'background', paint: {'background-color': '#000000'}}
+        ]);
     });
 
     it('should render style with multiple children', () => {
@@ -64,15 +67,19 @@ describe('render', () => {
             </Style>
         );
 
-        assert.deepEqual(json.sources, {
-            'mapbox-streets': {
-                type: 'vector',
-                url: 'mapbox://mapbox.mapbox-streets-v8'
-            }
+        assert.deepEqual(json, {
+            version: 8,
+            sources: {
+                'mapbox-streets': {
+                    type: 'vector',
+                    url: 'mapbox://mapbox.mapbox-streets-v8'
+                }
+            },
+            layers: [
+                {id: 'background', type: 'background', paint: {'background-color': '#f8f4f0'}},
+                {id: 'water', type: 'fill', source: 'mapbox-streets', paint: {'fill-color': '#a0cfdf'}}
+            ]
         });
-        assert.equal((json.layers as unknown[]).length, 2);
-        assert.equal((json.layers as any[])[0].id, 'background');
-        assert.equal((json.layers as any[])[1].id, 'water');
     });
 
     it('should filter out text nodes', () => {

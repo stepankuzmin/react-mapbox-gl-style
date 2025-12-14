@@ -24,8 +24,9 @@ describe('Integration tests', () => {
                 </ThemeContext.Provider>
             );
 
-            assert.equal((json.layers as any[])[0].id, 'themed');
-            assert.deepEqual((json.layers as any[])[0].paint, {'background-color': '#ff0000'});
+            assert.deepEqual(json.layers, [
+                {id: 'themed', type: 'background', paint: {'background-color': '#ff0000'}}
+            ]);
         });
 
         it('should support nested context providers', () => {
@@ -64,12 +65,15 @@ describe('Integration tests', () => {
             }
 
             const withWater = render(<ConditionalLayers showWater={true} />);
-            assert.equal((withWater.layers as unknown[]).length, 2);
-            assert.equal((withWater.layers as any[])[1].id, 'water');
+            assert.deepEqual(withWater.layers, [
+                {id: 'background', type: 'background', paint: {'background-color': '#000'}},
+                {id: 'water', type: 'fill', source: 'water-source', paint: {'fill-color': '#00f'}}
+            ]);
 
             const withoutWater = render(<ConditionalLayers showWater={false} />);
-            assert.equal((withoutWater.layers as unknown[]).length, 1);
-            assert.equal((withoutWater.layers as any[])[0].id, 'background');
+            assert.deepEqual(withoutWater.layers, [
+                {id: 'background', type: 'background', paint: {'background-color': '#000'}}
+            ]);
         });
 
         it('should handle null children', () => {
@@ -81,8 +85,9 @@ describe('Integration tests', () => {
                 </Style>
             );
 
-            assert.equal((json.layers as unknown[]).length, 1);
-            assert.equal((json.layers as any[])[0].id, 'test');
+            assert.deepEqual(json.layers, [
+                {id: 'test', type: 'background', paint: {'background-color': '#fff'}}
+            ]);
         });
     });
 
@@ -104,9 +109,10 @@ describe('Integration tests', () => {
                 </Style>
             );
 
-            assert.equal((json.layers as unknown[]).length, 2);
-            assert.equal((json.layers as any[])[0].id, 'bg');
-            assert.equal((json.layers as any[])[1].id, 'water');
+            assert.deepEqual(json.layers, [
+                {id: 'bg', type: 'background', paint: {'background-color': '#f0f0f0'}},
+                {id: 'water', type: 'fill', source: 'streets', paint: {'fill-color': '#a0cfdf'}}
+            ]);
         });
 
         it('should support mapping over data', () => {
@@ -125,11 +131,11 @@ describe('Integration tests', () => {
                 </Style>
             );
 
-            assert.equal((json.layers as unknown[]).length, 3);
-            assert.equal((json.layers as any[])[0].id, 'layer-0');
-            assert.deepEqual((json.layers as any[])[0].paint, {'background-color': '#ff0000'});
-            assert.equal((json.layers as any[])[2].id, 'layer-2');
-            assert.deepEqual((json.layers as any[])[2].paint, {'background-color': '#0000ff'});
+            assert.deepEqual(json.layers, [
+                {id: 'layer-0', type: 'background', paint: {'background-color': '#ff0000'}},
+                {id: 'layer-1', type: 'background', paint: {'background-color': '#00ff00'}},
+                {id: 'layer-2', type: 'background', paint: {'background-color': '#0000ff'}}
+            ]);
         });
     });
 
@@ -160,11 +166,16 @@ describe('Integration tests', () => {
                 </ThemeContext.Provider>
             );
 
-            assert.equal(json.version, 8);
-            assert.equal(Object.keys(json.sources as object).length, 1);
-            assert.equal((json.layers as unknown[]).length, 2);
-            assert.equal((json.layers as any[])[0].paint['background-color'], '#1a202c');
-            assert.equal((json.layers as any[])[1].paint['fill-color'], '#1a365d');
+            assert.deepEqual(json, {
+                version: 8,
+                sources: {
+                    'mapbox-streets': {type: 'vector', url: 'mapbox://mapbox.mapbox-streets-v8'}
+                },
+                layers: [
+                    {id: 'background', type: 'background', paint: {'background-color': '#1a202c'}},
+                    {id: 'water', type: 'fill', source: 'mapbox-streets', paint: {'fill-color': '#1a365d'}}
+                ]
+            });
         });
     });
 });
