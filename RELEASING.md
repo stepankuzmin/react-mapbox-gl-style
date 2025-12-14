@@ -4,7 +4,7 @@ This document describes how to release a new version of `mapbox-gl-styles-react`
 
 ## Automated Publishing
 
-The package is automatically published to both npm and JSR.io when you push a git tag starting with `v`.
+The package is automatically published to both npm and JSR.io when you push a git tag starting with `v`. The CI workflow (`.github/workflows/ci.yml`) handles both testing and publishing in a single file.
 
 ## Setup (One-time)
 
@@ -70,9 +70,9 @@ git push && git push --tags
 ### 4. Monitor Release
 
 - Watch the GitHub Actions workflow: https://github.com/stepankuzmin/react-mapbox-gl-style/actions
-- The workflow will:
-  - Run all tests
-  - Build the package
+- The CI workflow will:
+  - Run all tests and type checking (`test` job)
+  - Build and publish the package (`publish` job, only on tags)
   - Publish to npm
   - Publish to JSR.io
 
