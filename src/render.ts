@@ -1,11 +1,11 @@
-import { reconciler } from './reconciler.js'
+import {reconciler} from './reconciler.js'
 
-import type { ReactElement } from 'react'
-import type { StyleSpecification, SourceSpecification, LayerSpecification } from '@mapbox/mapbox-gl-style-spec/types.ts'
-import type { StyleNode } from './types.js'
+import type {ReactElement} from 'react'
+import type {StyleSpecification, SourceSpecification, LayerSpecification} from '@mapbox/mapbox-gl-style-spec/types.ts'
+import type {StyleNode} from './types.js'
 
 export function render(element: ReactElement): StyleSpecification {
-  const container = { children: [] as StyleNode[] }
+  const container = {children: [] as StyleNode[]}
   let renderError: Error | undefined
   const captureError = (error: Error) => {
     renderError = error
@@ -46,12 +46,12 @@ export function render(element: ReactElement): StyleSpecification {
     throw new Error('Root element must be a <Style> component, got <' + name + '>')
   }
 
-  const sources: { [id: string]: SourceSpecification } = {}
+  const sources: {[id: string]: SourceSpecification} = {}
   const layers: LayerSpecification[] = []
 
   for (const child of node.children) {
     if (child.type === 'source') {
-      const { id, ...rest } = child.props as { id: string } & SourceSpecification
+      const {id, ...rest} = child.props as {id: string} & SourceSpecification
       sources[id] = rest as SourceSpecification
     }
     else if (child.type === 'layer') {
@@ -59,5 +59,5 @@ export function render(element: ReactElement): StyleSpecification {
     }
   }
 
-  return { version: node.props.version as 8, sources, layers }
+  return {version: node.props.version as 8, sources, layers}
 }

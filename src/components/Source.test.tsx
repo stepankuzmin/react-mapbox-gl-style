@@ -1,8 +1,8 @@
-import { describe, it } from 'node:test'
+import {describe, it} from 'node:test'
 import assert from 'node:assert/strict'
-import { render } from '../render.js'
-import { Style } from './Style.js'
-import { Source } from './Source.js'
+import {render} from '../render.js'
+import {Style} from './Style.js'
+import {Source} from './Source.js'
 
 describe('Source component', () => {
   it('should create a vector source', () => {
@@ -51,8 +51,8 @@ describe('Source component', () => {
     )
 
     assert.deepEqual(json.sources, {
-      source1: { type: 'vector', url: 'mapbox://one' },
-      source2: { type: 'vector', url: 'mapbox://two' },
+      source1: {type: 'vector', url: 'mapbox://one'},
+      source2: {type: 'vector', url: 'mapbox://two'},
     })
   })
 })

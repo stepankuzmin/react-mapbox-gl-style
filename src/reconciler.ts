@@ -1,5 +1,5 @@
 import ReactReconciler from 'react-reconciler'
-import type { StyleNode } from './types.js'
+import type {StyleNode} from './types.js'
 
 declare module 'react-reconciler' {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -19,8 +19,8 @@ export const reconciler = ReactReconciler({
   supportsPersistence: true,
 
   createInstance(type: StyleNode['type'], props: Record<string, unknown>): StyleNode {
-    const { children: _, ...rest } = props
-    return { type, props: rest, children: [] }
+    const {children: _, ...rest} = props
+    return {type, props: rest, children: []}
   },
 
   createTextInstance() {
@@ -41,13 +41,13 @@ export const reconciler = ReactReconciler({
 
   finalizeContainerChildren() {},
 
-  replaceContainerChildren(container: { children: StyleNode[] }, newChildren: StyleNode[]) {
+  replaceContainerChildren(container: {children: StyleNode[]}, newChildren: StyleNode[]) {
     container.children = newChildren
   },
 
   // Clone node with new props/children for updates
   cloneInstance(node: StyleNode, _type: string, _oldProps: Record<string, unknown>, newProps: Record<string, unknown>, keepChildren: boolean, newChildSet: StyleNode[] | null): StyleNode {
-    const { children: _, ...rest } = newProps
+    const {children: _, ...rest} = newProps
     return {
       type: node.type,
       props: rest,

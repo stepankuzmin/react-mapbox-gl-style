@@ -1,18 +1,18 @@
-import { describe, it } from 'node:test'
+import {describe, it} from 'node:test'
 import assert from 'node:assert/strict'
-import { render } from '../render.js'
-import { Style } from './Style.js'
-import { Source } from './Source.js'
+import {render} from '../render.js'
+import {Style} from './Style.js'
+import {Source} from './Source.js'
 
 describe('Style component', () => {
   it('should create a style element with default version 8', () => {
     const json = render(<Style />)
-    assert.deepEqual(json, { version: 8, sources: {}, layers: [] })
+    assert.deepEqual(json, {version: 8, sources: {}, layers: []})
   })
 
   it('should accept custom version', () => {
     const json = render(<Style version={9} />)
-    assert.deepEqual(json, { version: 9, sources: {}, layers: [] })
+    assert.deepEqual(json, {version: 9, sources: {}, layers: []})
   })
 
   it('should handle children', () => {
@@ -21,7 +21,7 @@ describe('Style component', () => {
         <Source id="test" type="vector" />
       </Style>,
     )
-    assert.deepEqual(json.sources, { test: { type: 'vector' } })
+    assert.deepEqual(json.sources, {test: {type: 'vector'}})
   })
 
   it('should handle null children', () => {

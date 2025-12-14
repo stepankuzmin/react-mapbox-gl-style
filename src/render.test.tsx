@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict'
-import { describe, it } from 'node:test'
-import { render } from './render.js'
-import { Style } from './components/Style.js'
-import { Source } from './components/Source.js'
-import { Layer } from './components/Layer.js'
+import {describe, it} from 'node:test'
+import {render} from './render.js'
+import {Style} from './components/Style.js'
+import {Source} from './components/Source.js'
+import {Layer} from './components/Layer.js'
 
 describe('render', () => {
   it('should render an empty style', () => {
@@ -48,13 +48,13 @@ describe('render', () => {
         <Layer
           id="background"
           type="background"
-          paint={{ 'background-color': '#000000' }}
+          paint={{'background-color': '#000000'}}
         />
       </Style>,
     )
 
     assert.deepEqual(json.layers, [
-      { id: 'background', type: 'background', paint: { 'background-color': '#000000' } },
+      {id: 'background', type: 'background', paint: {'background-color': '#000000'}},
     ])
   })
 
@@ -62,8 +62,8 @@ describe('render', () => {
     const json = render(
       <Style>
         <Source id="mapbox-streets" type="vector" url="mapbox://mapbox.mapbox-streets-v8" />
-        <Layer id="background" type="background" paint={{ 'background-color': '#f8f4f0' }} />
-        <Layer id="water" type="fill" source="mapbox-streets" paint={{ 'fill-color': '#a0cfdf' }} />
+        <Layer id="background" type="background" paint={{'background-color': '#f8f4f0'}} />
+        <Layer id="water" type="fill" source="mapbox-streets" paint={{'fill-color': '#a0cfdf'}} />
       </Style>,
     )
 
@@ -76,8 +76,8 @@ describe('render', () => {
         },
       },
       layers: [
-        { id: 'background', type: 'background', paint: { 'background-color': '#f8f4f0' } },
-        { id: 'water', type: 'fill', source: 'mapbox-streets', paint: { 'fill-color': '#a0cfdf' } },
+        {id: 'background', type: 'background', paint: {'background-color': '#f8f4f0'}},
+        {id: 'water', type: 'fill', source: 'mapbox-streets', paint: {'fill-color': '#a0cfdf'}},
       ],
     })
   })
@@ -85,21 +85,21 @@ describe('render', () => {
   it('should throw on text nodes', () => {
     assert.throws(
       () => render(<Style>Text content not allowed</Style>),
-      { message: 'Text nodes are not supported' },
+      {message: 'Text nodes are not supported'},
     )
   })
 
   it('should throw if root is not a Style component', () => {
     assert.throws(
       () => render(<Layer id="test" type="background" />),
-      { message: 'Root element must be a <Style> component, got <Layer>' },
+      {message: 'Root element must be a <Style> component, got <Layer>'},
     )
   })
 
   it('should throw if root is a Source component', () => {
     assert.throws(
       () => render(<Source id="test" type="vector" />),
-      { message: 'Root element must be a <Style> component, got <Source>' },
+      {message: 'Root element must be a <Style> component, got <Source>'},
     )
   })
 
@@ -111,7 +111,7 @@ describe('render', () => {
           <Style />
         </>,
       ),
-      { message: 'Only one root element allowed, got 2' },
+      {message: 'Only one root element allowed, got 2'},
     )
   })
 })
