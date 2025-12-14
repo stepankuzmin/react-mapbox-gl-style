@@ -10,11 +10,5 @@ export default defineConfig({
   treeshake: true,
   sourcemap: true,
   nodeProtocol: true,
-  fixedExtension: false,
-
-  external: [
-    'react',
-    'react-reconciler',
-    '@mapbox/mapbox-gl-style-spec',
-  ]
+  fixedExtension: false
 });

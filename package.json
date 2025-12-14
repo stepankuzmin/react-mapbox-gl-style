@@ -37,13 +37,19 @@
     "prepublishOnly": "npm test && npm run build"
   },
   "peerDependencies": {
-    "react": ">=18.0.0"
+    "react": ">=18.0.0",
+    "@mapbox/mapbox-gl-style-spec": ">=14.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@mapbox/mapbox-gl-style-spec": {
+      "optional": true
+    }
   },
   "dependencies": {
-    "@mapbox/mapbox-gl-style-spec": "^14.17.0",
     "react-reconciler": "^0.33.0"
   },
   "devDependencies": {
+    "@mapbox/mapbox-gl-style-spec": "^14.17.0",
     "@stylistic/eslint-plugin": "^5.6.1",
     "@types/geojson": "^7946.0.16",
     "@types/node": "^25.0.1",
