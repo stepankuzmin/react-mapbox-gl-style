@@ -1,9 +1,9 @@
 {
   "compilerOptions": {
-    "target": "ESNext",
-    "module": "ESNext",
+    "lib": ["esnext"],
+    "target": "esnext",
+    "module": "esnext",
     "moduleResolution": "bundler",
-    "lib": ["ESNext"],
 
     "jsx": "react-jsx",
     "jsxImportSource": "react",
@@ -25,11 +25,7 @@
     "allowUnreachableCode": false,
     "allowUnusedLabels": false,
 
-    "skipLibCheck": true,
-    "baseUrl": ".",
-    "paths": {
-      "@mapbox/mapbox-gl-style-spec": ["./node_modules/@mapbox/mapbox-gl-style-spec/types.ts"]
-    }
+    "skipLibCheck": true
   },
   "include": ["src/**/*.ts", "src/**/*.tsx"],
   "exclude": ["node_modules", "dist"]

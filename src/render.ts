@@ -1,6 +1,7 @@
-import type {ReactElement} from 'react';
-import type {StyleSpecification, SourceSpecification, LayerSpecification} from '@mapbox/mapbox-gl-style-spec';
 import {reconciler} from './reconciler.js';
+
+import type {ReactElement} from 'react';
+import type {StyleSpecification, SourceSpecification, LayerSpecification} from '@mapbox/mapbox-gl-style-spec/types.ts';
 import type {StyleNode} from './types.js';
 
 export function render(element: ReactElement): StyleSpecification {

@@ -1,5 +1,5 @@
 import React from 'react';
-import type {LayerSpecification} from '@mapbox/mapbox-gl-style-spec';
+import type {LayerSpecification} from '@mapbox/mapbox-gl-style-spec/types.ts';
 
 export type LayerProps = LayerSpecification;
 

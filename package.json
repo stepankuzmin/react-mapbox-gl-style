@@ -1,37 +1,39 @@
 {
   "name": "mapbox-gl-styles-react",
   "version": "0.0.1",
-  "description": "React custom renderer for Mapbox GL Style Specification",
+  "description": "React reconciler for Mapbox GL Style Specification",
   "author": "Stepan Kuzmin",
   "license": "MIT",
+  "homepage": "https://github.com/stepankuzmin/react-mapbox-gl-style#readme",
   "repository": {
     "type": "git",
-    "url": "https://github.com/stepankuzmin/react-mapbox-gl-style.git"
+    "url": "git+https://github.com/stepankuzmin/react-mapbox-gl-style.git"
   },
   "keywords": [
     "react",
     "mapbox",
     "mapbox-gl",
-    "styles",
-    "reconciler",
-    "renderer"
+    "mapbox-gl-styles",
+    "reconciler"
   ],
-  "homepage": "https://github.com/stepankuzmin/react-mapbox-gl-style#readme",
   "type": "module",
+  "sideEffects": false,
   "exports": {
+    "./package.json": "./package.json",
     ".": {
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
-    },
-    "./package.json": "./package.json"
+    }
   },
-  "sideEffects": false,
-  "files": [
-    "dist",
-    "README.md"
-  ],
-  "engines": {
-    "node": ">=18.0.0"
+  "scripts": {
+    "build": "tsdown",
+    "dev": "tsdown --watch",
+    "tsc": "tsc --noEmit",
+    "test": "tsx --test 'src/**/*.test.{ts,tsx}'",
+    "test:watch": "tsx --test --watch 'src/**/*.test.{ts,tsx}'",
+    "check:exports": "npx @arethetypeswrong/cli --pack --profile esm-only .",
+    "check:package": "npx publint",
+    "prepublishOnly": "npm test && npm run build"
   },
   "peerDependencies": {
     "react": ">=18.0.0"
@@ -50,12 +52,8 @@
     "tsx": "^4.21.0",
     "typescript": "^5.9.3"
   },
-  "scripts": {
-    "build": "tsdown",
-    "dev": "tsdown --watch",
-    "prepublishOnly": "npm test && npm run build",
-    "test": "tsx --test 'src/**/*.test.{ts,tsx}'",
-    "test:watch": "tsx --test --watch 'src/**/*.test.{ts,tsx}'",
-    "tsc": "tsc --noEmit"
-  }
+  "files": [
+    "dist",
+    "README.md"
+  ]
 }

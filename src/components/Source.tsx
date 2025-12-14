@@ -1,5 +1,5 @@
 import React from 'react';
-import type {SourceSpecification} from '@mapbox/mapbox-gl-style-spec';
+import type {SourceSpecification} from '@mapbox/mapbox-gl-style-spec/types.ts';
 
 export type SourceProps = {id: string} & SourceSpecification;
 
