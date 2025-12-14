@@ -82,6 +82,61 @@ describe('render', () => {
     });
   });
 
+  it('should render style with a raster source', () => {
+    const json = render(
+      <Style>
+        <Source id="raster" type="raster" tiles={['https://example.com/{z}/{x}/{y}.png']} />
+      </Style>
+    );
+
+    assert.deepEqual(json.sources['raster'], {
+      type: 'raster',
+      tiles: ['https://example.com/{z}/{x}/{y}.png']
+    });
+  });
+
+  it('should render style with multiple sources', () => {
+    const json = render(
+      <Style>
+        <Source id="source1" type="vector" url="mapbox://one" />
+        <Source id="source2" type="vector" url="mapbox://two" />
+      </Style>
+    );
+
+    assert.deepEqual(json.sources, {
+      source1: {type: 'vector', url: 'mapbox://one'},
+      source2: {type: 'vector', url: 'mapbox://two'}
+    });
+  });
+
+  it('should not include children in source props', () => {
+    const json = render(
+      <Style>
+        <Source id="test" type="vector" />
+      </Style>
+    );
+
+    assert.ok(json.sources['test']);
+    assert.equal('children' in json.sources['test'], false);
+  });
+
+  it('should render layer with multiple paint properties', () => {
+    const json = render(
+      <Style>
+        <Layer
+          id="complex"
+          type="fill"
+          source="test-source"
+          paint={{'fill-color': '#fff', 'fill-opacity': 0.8}}
+        />
+      </Style>
+    );
+
+    assert.deepEqual(json.layers, [
+      {id: 'complex', type: 'fill', source: 'test-source', paint: {'fill-color': '#fff', 'fill-opacity': 0.8}}
+    ]);
+  });
+
   it('should throw on text nodes', () => {
     assert.throws(
       () => render(<Style>Text content not allowed</Style>),
