@@ -30,8 +30,8 @@
     "dev": "tsdown --watch",
     "lint": "eslint src",
     "tsc": "tsc --noEmit",
-    "test": "tsx --test src/**/*.test.tsx",
-    "test:watch": "tsx --test --watch src/**/*.test.tsx",
+    "test": "node --import tsx --test src/**/*.test.tsx",
+    "test:watch": "node --import tsx --test --watch src/**/*.test.tsx",
     "check:exports": "npx @arethetypeswrong/cli --pack --profile esm-only .",
     "check:package": "npx publint",
     "prepublishOnly": "npm test && npm run build"
