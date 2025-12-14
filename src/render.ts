@@ -22,10 +22,18 @@ export function render(element: ReactElement): StyleSpecification {
     reconciler.updateContainerSync(element, root, null);
     reconciler.flushSyncWork();
 
-    const node = container.children[0];
+    const [node, ...rest] = container.children;
 
-    if (!node || node.type !== 'style') {
-        return {version: 8, sources: {}, layers: []};
+    if (!node) {
+        throw new Error('render() requires a <Style> component as root');
+    }
+
+    if (rest.length > 0) {
+        throw new Error('render() accepts only one root element, got ' + container.children.length);
+    }
+
+    if (node.type !== 'style') {
+        throw new Error('render() requires a <Style> component as root, got <' + node.type + '>');
     }
 
     const sources: {[id: string]: SourceSpecification} = {};

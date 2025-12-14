@@ -82,8 +82,31 @@ describe('render', () => {
         });
     });
 
-    it('should filter out text nodes', () => {
-        const json = render(<Style>Text content not allowed</Style> as any);
-        assert.deepEqual(json.layers, []);
+    it('should throw on text nodes', () => {
+        assert.throws(
+            () => render(<Style>Text content not allowed</Style> as any),
+            {message: 'render() requires a <Style> component as root'}
+        );
+    });
+
+    it('should throw if root is not a Style component', () => {
+        assert.throws(
+            () => render(<Layer id="test" type="background" /> as any),
+            {message: 'render() requires a <Style> component as root, got <layer>'}
+        );
+    });
+
+    it('should throw if root is a Source component', () => {
+        assert.throws(
+            () => render(<Source id="test" type="vector" /> as any),
+            {message: 'render() requires a <Style> component as root, got <source>'}
+        );
+    });
+
+    it('should throw if multiple root elements are passed', () => {
+        assert.throws(
+            () => render(<><Style /><Style /></> as any),
+            {message: 'render() accepts only one root element, got 2'}
+        );
     });
 });
