@@ -56,6 +56,7 @@ export const reconciler = ReactReconciler({
   },
 
   // Clone node with new props/children for updates
+  // @ts-expect-error - React 19 signature differs from @types/react-reconciler
   cloneInstance(node: StyleNode, _type: string, _oldProps: Record<string, unknown>, newProps: Record<string, unknown>, keepChildren: boolean, newChildSet: StyleNode[] | null): StyleNode {
     const {children: _, ...rest} = newProps;
     return {
@@ -72,25 +73,10 @@ export const reconciler = ReactReconciler({
   getPublicInstance: (node: StyleNode) => node,
   prepareForCommit: () => null,
   resetAfterCommit() {},
-  preparePortalMount() {},
-  // @ts-expect-error - 'getCurrentEventPriority' does not exist in type 'HostConfig'
-  getCurrentEventPriority: () => DefaultEventPriority,
+  trackSchedulerEvent() {},
   resolveUpdatePriority: () => DefaultEventPriority,
   getCurrentUpdatePriority: () => DefaultEventPriority,
   setCurrentUpdatePriority() {},
   resolveEventTimeStamp: () => -1.1,
-  resolveEventType: () => null,
-  trackSchedulerEvent() {},
-  requestPostPaintCallback() {},
-  maySuspendCommit: () => false,
-  preloadInstance: () => true,
-  startSuspendingCommit() {},
-  suspendInstance() {},
-  waitForCommitToBeReady: () => null,
-  detachDeletedInstance() {},
-  getInstanceFromNode: () => null,
-  prepareScopeUpdate() {},
-  getInstanceFromScope: () => null,
-  beforeActiveInstanceBlur() {},
-  afterActiveInstanceBlur() {}
+  resolveEventType: () => null
 });
