@@ -147,14 +147,14 @@ describe('render', () => {
   it('should throw if root is not a Style component', () => {
     assert.throws(
       () => render(<Layer id="test" type="background" />),
-      {message: 'Root element must be a <Style> component, got <Layer>'}
+      {message: 'Root element must be <Style>'}
     );
   });
 
   it('should throw if root is a Source component', () => {
     assert.throws(
       () => render(<Source id="test" type="vector" />),
-      {message: 'Root element must be a <Style> component, got <Source>'}
+      {message: 'Root element must be <Style>'}
     );
   });
 

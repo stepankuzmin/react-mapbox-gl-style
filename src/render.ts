@@ -42,8 +42,7 @@ export function render(element: ReactElement): StyleSpecification {
   }
 
   if (node.type !== 'style') {
-    const name = node.type.charAt(0).toUpperCase() + node.type.slice(1);
-    throw new Error('Root element must be a <Style> component, got <' + name + '>');
+    throw new Error('Root element must be <Style>');
   }
 
   const sources: {[id: string]: SourceSpecification} = {};
