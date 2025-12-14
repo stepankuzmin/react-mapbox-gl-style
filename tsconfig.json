@@ -35,6 +35,6 @@
       "@mapbox/mapbox-gl-style-spec": ["./node_modules/@mapbox/mapbox-gl-style-spec/types.ts"]
     }
   },
-  "include": ["src/**/*.ts", "src/**/*.tsx", "react-reconciler-augment.d.ts"],
+  "include": ["src/**/*.ts", "src/**/*.tsx"],
   "exclude": ["node_modules", "dist"]
 }

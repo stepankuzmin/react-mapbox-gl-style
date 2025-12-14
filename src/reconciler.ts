@@ -1,6 +1,13 @@
 import ReactReconciler from 'react-reconciler';
 import type {StyleNode} from './types.js';
 
+declare module 'react-reconciler' {
+    interface Reconciler<Container, Instance, TextInstance, SuspenseInstance, FormInstance, PublicInstance> {
+        updateContainerSync(element: React.ReactNode, container: unknown, parentComponent?: null): void;
+        flushSyncWork(): void;
+    }
+}
+
 // DefaultEventPriority from react-reconciler/constants
 const DefaultEventPriority = 32;
 
@@ -58,6 +65,7 @@ export const reconciler = ReactReconciler({
     scheduleTimeout: setTimeout,
     cancelTimeout: clearTimeout,
     noTimeout: -1,
+    // @ts-expect-error - 'getCurrentEventPriority' does not exist in type 'HostConfig'
     getCurrentEventPriority: () => DefaultEventPriority,
     resolveUpdatePriority: () => DefaultEventPriority,
     getCurrentUpdatePriority: () => DefaultEventPriority,
@@ -78,4 +86,4 @@ export const reconciler = ReactReconciler({
     beforeActiveInstanceBlur() {},
     afterActiveInstanceBlur() {},
     supportsHydration: false,
-} as any);
+});

@@ -3,8 +3,8 @@ import {defineConfig} from 'tsdown';
 export default defineConfig({
   entry: 'src/index.ts',
 
-  // Output format - ESM only
   format: ['esm'],
+  fixedExtension: false,
 
   // TypeScript declarations
   dts: true,
@@ -28,6 +28,5 @@ export default defineConfig({
   // Proper Node.js built-in handling (adds 'node:' prefix)
   nodeProtocol: true,
 
-  // Target modern Node.js
-  target: 'node18',
+  target: 'esnext',
 });
