@@ -2,7 +2,7 @@ import {validate as validateStyle} from '@mapbox/mapbox-gl-style-spec';
 import {reconciler} from './reconciler.js';
 
 import type {ReactElement} from 'react';
-import type {StyleSpecification, SourcesSpecification, SourceSpecification, LayerSpecification, TerrainSpecification, FogSpecification} from '@mapbox/mapbox-gl-style-spec/types.ts';
+import type {StyleSpecification, SourcesSpecification, SourceSpecification, LayerSpecification, TerrainSpecification, FogSpecification, TransitionSpecification} from '@mapbox/mapbox-gl-style-spec/types.ts';
 import type {Node} from './reconciler.js';
 
 export function render(element: ReactElement): StyleSpecification {
@@ -49,6 +49,7 @@ export function render(element: ReactElement): StyleSpecification {
     const layers: LayerSpecification[] = [];
     let terrain: TerrainSpecification | undefined;
     let fog: FogSpecification | undefined;
+    let transition: TransitionSpecification | undefined;
 
     for (const child of styleNode.children) {
         if (child.type === 'source') {
@@ -70,6 +71,12 @@ export function render(element: ReactElement): StyleSpecification {
             }
             fog = child.props as FogSpecification;
         }
+        else if (child.type === 'transition') {
+            if (transition !== undefined) {
+                throw new Error('Only one <Transition> component allowed');
+            }
+            transition = child.props as TransitionSpecification;
+        }
     }
 
     const style: StyleSpecification = {
@@ -77,7 +84,8 @@ export function render(element: ReactElement): StyleSpecification {
         sources,
         layers,
         ...(terrain !== undefined && {terrain}),
-        ...(fog !== undefined && {fog})
+        ...(fog !== undefined && {fog}),
+        ...(transition !== undefined && {transition})
     };
 
     const errors = validateStyle(style);

@@ -6,6 +6,7 @@ import {Source} from './components/Source.js';
 import {Layer} from './components/Layer.js';
 import {Terrain} from './components/Terrain.js';
 import {Fog} from './components/Fog.js';
+import {Transition} from './components/Transition.js';
 
 describe('render', () => {
     it('should render an empty style', () => {
@@ -286,6 +287,38 @@ describe('render', () => {
                     </Style>
                 ),
                 {message: 'Only one <Fog> component allowed'}
+            );
+        });
+    });
+
+    describe('transition', () => {
+        it('should render transition', () => {
+            const json = render(
+                <Style>
+                    <Transition duration={300} delay={0} />
+                </Style>
+            );
+
+            assert.deepEqual(json.transition, {
+                duration: 300,
+                delay: 0
+            });
+        });
+
+        it('should not include transition if not specified', () => {
+            const json = render(<Style />);
+            assert.equal('transition' in json, false);
+        });
+
+        it('should throw on duplicate transition', () => {
+            assert.throws(
+                () => render(
+                    <Style>
+                        <Transition duration={300} />
+                        <Transition duration={500} />
+                    </Style>
+                ),
+                {message: 'Only one <Transition> component allowed'}
             );
         });
     });
