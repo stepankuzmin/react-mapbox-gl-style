@@ -1,10 +1,11 @@
 import React from 'react';
-import {Source, type SourceProps} from './Source.js';
+import {Source} from './Source.js';
 import type {GeoJSONSourceSpecification} from '@mapbox/mapbox-gl-style-spec/types.ts';
-import type {Prettify} from '../prettify.js';
+import type {Prettify, RemoveIndexSignature} from '../types.js';
 
-export type GeoJSONSourceProps = Prettify<{id: string} & Omit<GeoJSONSourceSpecification, 'type'>>;
+export type GeoJSONSourceProps = Prettify<{id: string} & Omit<RemoveIndexSignature<GeoJSONSourceSpecification>, 'type'>>;
 
 export function GeoJSONSource(props: GeoJSONSourceProps): React.ReactElement {
-    return <Source {...{...props, type: 'geojson'} as SourceProps} />;
+    const {id, ...rest} = props;
+    return <Source id={id} type="geojson" {...rest} />;
 }

@@ -1,10 +1,11 @@
 import React from 'react';
-import {Source, type SourceProps} from './Source.js';
+import {Source} from './Source.js';
 import type {VectorSourceSpecification} from '@mapbox/mapbox-gl-style-spec/types.ts';
-import type {Prettify} from '../prettify.js';
+import type {Prettify, RemoveIndexSignature} from '../types.js';
 
-export type VectorSourceProps = Prettify<{id: string} & Omit<VectorSourceSpecification, 'type'>>;
+export type VectorSourceProps = Prettify<{id: string} & Omit<RemoveIndexSignature<VectorSourceSpecification>, 'type'>>;
 
 export function VectorSource(props: VectorSourceProps): React.ReactElement {
-    return <Source {...{...props, type: 'vector'} as SourceProps} />;
+    const {id, ...rest} = props;
+    return <Source id={id} type="vector" {...rest} />;
 }

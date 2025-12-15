@@ -1,6 +1,6 @@
 import React from 'react';
 import type {FlatLightSpecification} from '@mapbox/mapbox-gl-style-spec/types.ts';
-import type {Prettify} from '../prettify.js';
+import type {Prettify} from '../types.js';
 
 export type FlatLightProps = Prettify<Omit<FlatLightSpecification, 'type'>>;
 

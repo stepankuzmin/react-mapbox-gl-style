@@ -1,6 +1,6 @@
 import React from 'react';
 import type {DirectionalLightSpecification} from '@mapbox/mapbox-gl-style-spec/types.ts';
-import type {Prettify} from '../prettify.js';
+import type {Prettify} from '../types.js';
 
 export type DirectionalLightProps = Prettify<Omit<DirectionalLightSpecification, 'type'>>;
 

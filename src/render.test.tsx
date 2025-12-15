@@ -15,7 +15,23 @@ import {FlatLight} from './components/FlatLight.js';
 import {VectorSource} from './components/VectorSource.js';
 import {GeoJSONSource} from './components/GeoJSONSource.js';
 import {RasterSource} from './components/RasterSource.js';
+import {RasterArraySource} from './components/RasterArraySource.js';
 import {RasterDemSource} from './components/RasterDemSource.js';
+import {BackgroundLayer} from './components/BackgroundLayer.js';
+import {BuildingLayer} from './components/BuildingLayer.js';
+import {CircleLayer} from './components/CircleLayer.js';
+import {ClipLayer} from './components/ClipLayer.js';
+import {FillLayer} from './components/FillLayer.js';
+import {FillExtrusionLayer} from './components/FillExtrusionLayer.js';
+import {HeatmapLayer} from './components/HeatmapLayer.js';
+import {HillshadeLayer} from './components/HillshadeLayer.js';
+import {LineLayer} from './components/LineLayer.js';
+import {ModelLayer} from './components/ModelLayer.js';
+import {RasterLayer} from './components/RasterLayer.js';
+import {RasterParticleLayer} from './components/RasterParticleLayer.js';
+import {SkyLayer} from './components/SkyLayer.js';
+import {SlotLayer} from './components/SlotLayer.js';
+import {SymbolLayer} from './components/SymbolLayer.js';
 
 describe('render', () => {
     it('should render an empty style', () => {
@@ -444,6 +460,176 @@ describe('render', () => {
                 type: 'raster-dem',
                 url: 'mapbox://mapbox.terrain-rgb'
             });
+        });
+    });
+
+    describe('typed layers', () => {
+        it('should render FillLayer with correct type', () => {
+            const json = render(
+                <Style>
+                    <VectorSource id="streets" url="mapbox://streets" />
+                    <FillLayer id="water" source="streets" source-layer="water" paint={{'fill-color': '#00f'}} />
+                </Style>
+            );
+
+            assert.deepEqual(json.layers[0], {
+                'id': 'water',
+                'type': 'fill',
+                'source': 'streets',
+                'source-layer': 'water',
+                'paint': {'fill-color': '#00f'}
+            });
+        });
+
+        it('should render LineLayer with correct type', () => {
+            const json = render(
+                <Style>
+                    <VectorSource id="streets" url="mapbox://streets" />
+                    <LineLayer id="roads" source="streets" source-layer="roads" paint={{'line-color': '#000'}} />
+                </Style>
+            );
+
+            assert.equal(json.layers[0]?.type, 'line');
+        });
+
+        it('should render SymbolLayer with correct type', () => {
+            const json = render(
+                <Style>
+                    <VectorSource id="streets" url="mapbox://streets" />
+                    <SymbolLayer id="labels" source="streets" source-layer="labels" />
+                </Style>
+            );
+
+            assert.equal(json.layers[0]?.type, 'symbol');
+        });
+
+        it('should render CircleLayer with correct type', () => {
+            const json = render(
+                <Style>
+                    <VectorSource id="points" url="mapbox://points" />
+                    <CircleLayer id="circles" source="points" source-layer="points" paint={{'circle-radius': 5}} />
+                </Style>
+            );
+
+            assert.equal(json.layers[0]?.type, 'circle');
+        });
+
+        it('should render BackgroundLayer with correct type', () => {
+            const json = render(
+                <Style>
+                    <BackgroundLayer id="bg" paint={{'background-color': '#000'}} />
+                </Style>
+            );
+
+            assert.equal(json.layers[0]?.type, 'background');
+        });
+
+        it('should render BuildingLayer with correct type', () => {
+            const json = render(
+                <Style>
+                    <VectorSource id="streets" url="mapbox://streets" />
+                    <BuildingLayer id="buildings" source="streets" source-layer="building" />
+                </Style>
+            );
+
+            assert.equal(json.layers[0]?.type, 'building');
+        });
+
+        it('should render FillExtrusionLayer with correct type', () => {
+            const json = render(
+                <Style>
+                    <VectorSource id="buildings" url="mapbox://buildings" />
+                    <FillExtrusionLayer id="extrusion" source="buildings" source-layer="building" paint={{'fill-extrusion-height': 10}} />
+                </Style>
+            );
+
+            assert.equal(json.layers[0]?.type, 'fill-extrusion');
+        });
+
+        it('should render HeatmapLayer with correct type', () => {
+            const json = render(
+                <Style>
+                    <VectorSource id="earthquakes" url="mapbox://earthquakes" />
+                    <HeatmapLayer id="heatmap" source="earthquakes" source-layer="earthquakes" />
+                </Style>
+            );
+
+            assert.equal(json.layers[0]?.type, 'heatmap');
+        });
+
+        it('should render HillshadeLayer with correct type', () => {
+            const json = render(
+                <Style>
+                    <RasterDemSource id="dem" url="mapbox://dem" />
+                    <HillshadeLayer id="hillshade" source="dem" />
+                </Style>
+            );
+
+            assert.equal(json.layers[0]?.type, 'hillshade');
+        });
+
+        it('should render RasterLayer with correct type', () => {
+            const json = render(
+                <Style>
+                    <RasterSource id="satellite" tiles={['https://example.com/{z}/{x}/{y}.png']} />
+                    <RasterLayer id="raster" source="satellite" />
+                </Style>
+            );
+
+            assert.equal(json.layers[0]?.type, 'raster');
+        });
+
+        it('should render SkyLayer with correct type', () => {
+            const json = render(
+                <Style>
+                    <SkyLayer id="sky" />
+                </Style>
+            );
+
+            assert.equal(json.layers[0]?.type, 'sky');
+        });
+
+        it('should render ClipLayer with correct type', () => {
+            const json = render(
+                <Style>
+                    <VectorSource id="boundaries" url="mapbox://boundaries" />
+                    <ClipLayer id="clip" source="boundaries" source-layer="clip" />
+                </Style>
+            );
+
+            assert.equal(json.layers[0]?.type, 'clip');
+        });
+
+        it('should render ModelLayer with correct type', () => {
+            const json = render(
+                <Style>
+                    <VectorSource id="models" url="mapbox://models" />
+                    <ModelLayer id="model" source="models" source-layer="models" />
+                </Style>
+            );
+
+            assert.equal(json.layers[0]?.type, 'model');
+        });
+
+        it('should render RasterParticleLayer with correct type', () => {
+            const json = render(
+                <Style>
+                    <RasterArraySource id="weather" tiles={['https://example.com/{z}/{x}/{y}.png']} />
+                    <RasterParticleLayer id="particles" source="weather" />
+                </Style>
+            );
+
+            assert.equal(json.layers[0]?.type, 'raster-particle');
+        });
+
+        it('should render SlotLayer with correct type', () => {
+            const json = render(
+                <Style>
+                    <SlotLayer id="slot" />
+                </Style>
+            );
+
+            assert.equal(json.layers[0]?.type, 'slot');
         });
     });
 });

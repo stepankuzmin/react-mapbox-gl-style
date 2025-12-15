@@ -1,10 +1,11 @@
 import React from 'react';
-import {Source, type SourceProps} from './Source.js';
+import {Source} from './Source.js';
 import type {RasterDEMSourceSpecification} from '@mapbox/mapbox-gl-style-spec/types.ts';
-import type {Prettify} from '../prettify.js';
+import type {Prettify, RemoveIndexSignature} from '../types.js';
 
-export type RasterDemSourceProps = Prettify<{id: string} & Omit<RasterDEMSourceSpecification, 'type'>>;
+export type RasterDemSourceProps = Prettify<{id: string} & Omit<RemoveIndexSignature<RasterDEMSourceSpecification>, 'type'>>;
 
 export function RasterDemSource(props: RasterDemSourceProps): React.ReactElement {
-    return <Source {...{...props, type: 'raster-dem'} as SourceProps} />;
+    const {id, ...rest} = props;
+    return <Source id={id} type="raster-dem" {...rest} />;
 }
