@@ -7,6 +7,7 @@ import {Layer} from './components/Layer.js';
 import {Terrain} from './components/Terrain.js';
 import {Fog} from './components/Fog.js';
 import {Transition} from './components/Transition.js';
+import {Projection} from './components/Projection.js';
 
 describe('render', () => {
     it('should render an empty style', () => {
@@ -319,6 +320,35 @@ describe('render', () => {
                     </Style>
                 ),
                 {message: 'Only one <Transition> component allowed'}
+            );
+        });
+    });
+
+    describe('projection', () => {
+        it('should render projection', () => {
+            const json = render(
+                <Style>
+                    <Projection name="globe" />
+                </Style>
+            );
+
+            assert.deepEqual(json.projection, {name: 'globe'});
+        });
+
+        it('should not include projection if not specified', () => {
+            const json = render(<Style />);
+            assert.equal('projection' in json, false);
+        });
+
+        it('should throw on duplicate projection', () => {
+            assert.throws(
+                () => render(
+                    <Style>
+                        <Projection name="globe" />
+                        <Projection name="mercator" />
+                    </Style>
+                ),
+                {message: 'Only one <Projection> component allowed'}
             );
         });
     });
