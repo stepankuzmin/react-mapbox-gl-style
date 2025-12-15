@@ -10,3 +10,7 @@ export {Lights, type LightsProps} from './components/Lights.js';
 export {AmbientLight, type AmbientLightProps} from './components/AmbientLight.js';
 export {DirectionalLight, type DirectionalLightProps} from './components/DirectionalLight.js';
 export {FlatLight, type FlatLightProps} from './components/FlatLight.js';
+export {VectorSource, type VectorSourceProps} from './components/VectorSource.js';
+export {GeoJSONSource, type GeoJSONSourceProps} from './components/GeoJSONSource.js';
+export {RasterSource, type RasterSourceProps} from './components/RasterSource.js';
+export {RasterDemSource, type RasterDemSourceProps} from './components/RasterDemSource.js';

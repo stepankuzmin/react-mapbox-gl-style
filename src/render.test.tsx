@@ -12,6 +12,10 @@ import {Lights} from './components/Lights.js';
 import {AmbientLight} from './components/AmbientLight.js';
 import {DirectionalLight} from './components/DirectionalLight.js';
 import {FlatLight} from './components/FlatLight.js';
+import {VectorSource} from './components/VectorSource.js';
+import {GeoJSONSource} from './components/GeoJSONSource.js';
+import {RasterSource} from './components/RasterSource.js';
+import {RasterDemSource} from './components/RasterDemSource.js';
 
 describe('render', () => {
     it('should render an empty style', () => {
@@ -392,6 +396,54 @@ describe('render', () => {
         it('should not include lights if not specified', () => {
             const json = render(<Style />);
             assert.equal('lights' in json, false);
+        });
+    });
+
+    describe('typed sources', () => {
+        it('should render VectorSource with correct type', () => {
+            const json = render(
+                <Style>
+                    <VectorSource id="streets" url="mapbox://mapbox.mapbox-streets-v8" />
+                </Style>
+            );
+
+            assert.deepEqual(json.sources.streets, {
+                type: 'vector',
+                url: 'mapbox://mapbox.mapbox-streets-v8'
+            });
+        });
+
+        it('should render GeoJSONSource with correct type', () => {
+            const json = render(
+                <Style>
+                    <GeoJSONSource id="points" data={{type: 'FeatureCollection', features: []}} />
+                </Style>
+            );
+
+            assert.equal(json.sources.points?.type, 'geojson');
+        });
+
+        it('should render RasterSource with correct type', () => {
+            const json = render(
+                <Style>
+                    <RasterSource id="satellite" tiles={['https://example.com/{z}/{x}/{y}.png']} />
+                </Style>
+            );
+
+            assert.equal(json.sources.satellite?.type, 'raster');
+        });
+
+        it('should render RasterDemSource with correct type', () => {
+            const json = render(
+                <Style>
+                    <RasterDemSource id="terrain" url="mapbox://mapbox.terrain-rgb" />
+                </Style>
+            );
+
+            assert.deepEqual(json.sources.terrain, {
+                type: 'raster-dem',
+                url: 'mapbox://mapbox.terrain-rgb'
+            });
         });
     });
 });

@@ -54,51 +54,60 @@ export function render(element: ReactElement): StyleSpecification {
     let lights: LightsSpecification[] | undefined;
 
     for (const child of styleNode.children) {
-        if (child.type === 'source') {
-            const {id, ...rest} = child.props as {id: string} & SourceSpecification;
-            sources[id] = rest;
-        }
-        else if (child.type === 'layer') {
-            layers.push(child.props as LayerSpecification);
-        }
-        else if (child.type === 'terrain') {
-            if (terrain !== undefined) {
-                throw new Error('Only one <Terrain> component allowed');
+        switch (child.type) {
+            case 'source': {
+                const {id, ...rest} = child.props as {id: string} & SourceSpecification;
+                sources[id] = rest;
+                break;
             }
-            terrain = child.props as TerrainSpecification;
-        }
-        else if (child.type === 'fog') {
-            if (fog !== undefined) {
-                throw new Error('Only one <Fog> component allowed');
+            case 'layer': {
+                layers.push(child.props as LayerSpecification);
+                break;
             }
-            fog = child.props as FogSpecification;
-        }
-        else if (child.type === 'transition') {
-            if (transition !== undefined) {
-                throw new Error('Only one <Transition> component allowed');
+            case 'terrain': {
+                if (terrain !== undefined) {
+                    throw new Error('Only one <Terrain> component allowed');
+                }
+                terrain = child.props as TerrainSpecification;
+                break;
             }
-            transition = child.props as TransitionSpecification;
-        }
-        else if (child.type === 'projection') {
-            if (projection !== undefined) {
-                throw new Error('Only one <Projection> component allowed');
+            case 'fog': {
+                if (fog !== undefined) {
+                    throw new Error('Only one <Fog> component allowed');
+                }
+                fog = child.props as FogSpecification;
+                break;
             }
-            projection = child.props as ProjectionSpecification;
-        }
-        else if (child.type === 'lights') {
-            lights = child.children.map(lightNode => lightNode.props as LightsSpecification);
+            case 'transition': {
+                if (transition !== undefined) {
+                    throw new Error('Only one <Transition> component allowed');
+                }
+                transition = child.props as TransitionSpecification;
+                break;
+            }
+            case 'projection': {
+                if (projection !== undefined) {
+                    throw new Error('Only one <Projection> component allowed');
+                }
+                projection = child.props as ProjectionSpecification;
+                break;
+            }
+            case 'lights': {
+                lights = child.children.map(lightNode => lightNode.props as LightsSpecification);
+                break;
+            }
         }
     }
 
     const style: StyleSpecification = {
         ...styleNode.props as StyleSpecification,
-        sources,
-        layers,
-        ...(terrain !== undefined && {terrain}),
-        ...(fog !== undefined && {fog}),
         ...(transition !== undefined && {transition}),
         ...(projection !== undefined && {projection}),
-        ...(lights !== undefined && {lights})
+        ...(fog !== undefined && {fog}),
+        ...(lights !== undefined && {lights}),
+        ...(terrain !== undefined && {terrain}),
+        sources,
+        layers
     };
 
     const errors = validateStyle(style);
