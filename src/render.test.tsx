@@ -12,11 +12,15 @@ import {Lights} from './components/Lights.js';
 import {AmbientLight} from './components/AmbientLight.js';
 import {DirectionalLight} from './components/DirectionalLight.js';
 import {FlatLight} from './components/FlatLight.js';
+import {Schema, useConfig} from './components/Schema.js';
 import {VectorSource} from './components/VectorSource.js';
 import {GeoJSONSource} from './components/GeoJSONSource.js';
 import {RasterSource} from './components/RasterSource.js';
 import {RasterArraySource} from './components/RasterArraySource.js';
 import {RasterDemSource} from './components/RasterDemSource.js';
+import {ImageSource} from './components/ImageSource.js';
+import {VideoSource} from './components/VideoSource.js';
+import {ModelSource} from './components/ModelSource.js';
 import {BackgroundLayer} from './components/BackgroundLayer.js';
 import {BuildingLayer} from './components/BuildingLayer.js';
 import {CircleLayer} from './components/CircleLayer.js';
@@ -461,6 +465,82 @@ describe('render', () => {
                 url: 'mapbox://mapbox.terrain-rgb'
             });
         });
+
+        it('should render ImageSource with correct type', () => {
+            const json = render(
+                <Style>
+                    <ImageSource
+                        id="radar"
+                        url="https://example.com/radar.png"
+                        coordinates={[
+                            [-80.425, 46.437],
+                            [-71.516, 46.437],
+                            [-71.516, 37.936],
+                            [-80.425, 37.936]
+                        ]}
+                    />
+                </Style>
+            );
+
+            assert.deepEqual(json.sources.radar, {
+                type: 'image',
+                url: 'https://example.com/radar.png',
+                coordinates: [
+                    [-80.425, 46.437],
+                    [-71.516, 46.437],
+                    [-71.516, 37.936],
+                    [-80.425, 37.936]
+                ]
+            });
+        });
+
+        it('should render VideoSource with correct type', () => {
+            const json = render(
+                <Style>
+                    <VideoSource
+                        id="video"
+                        urls={['https://example.com/video.mp4']}
+                        coordinates={[
+                            [-122.51, 37.56],
+                            [-122.51, 37.40],
+                            [-122.36, 37.40],
+                            [-122.36, 37.56]
+                        ]}
+                    />
+                </Style>
+            );
+
+            assert.deepEqual(json.sources.video, {
+                type: 'video',
+                urls: ['https://example.com/video.mp4'],
+                coordinates: [
+                    [-122.51, 37.56],
+                    [-122.51, 37.40],
+                    [-122.36, 37.40],
+                    [-122.36, 37.56]
+                ]
+            });
+        });
+
+        it('should render ModelSource with correct type', () => {
+            const json = render(
+                <Style>
+                    <ModelSource
+                        id="models"
+                        models={{
+                            'model-1': {uri: 'https://example.com/model.gltf'}
+                        }}
+                    />
+                </Style>
+            );
+
+            assert.deepEqual(json.sources.models, {
+                type: 'model',
+                models: {
+                    'model-1': {uri: 'https://example.com/model.gltf'}
+                }
+            });
+        });
     });
 
     describe('typed layers', () => {
@@ -630,6 +710,169 @@ describe('render', () => {
             );
 
             assert.equal(json.layers[0]?.type, 'slot');
+        });
+    });
+
+    describe('schema', () => {
+        // Note: The style-spec types require `default` to be ExpressionSpecification,
+        // but in practice literal values are valid. We use type assertions here.
+
+        it('should render schema with options', () => {
+            const json = render(
+                <Style>
+                    <Schema
+                        primaryColor={{default: ['literal', '#ff0000'], type: 'color'}}
+                        showLabels={{default: ['literal', true], type: 'boolean'}}
+                    >
+                        <BackgroundLayer id="bg" paint={{'background-color': '#000'}} />
+                    </Schema>
+                </Style>
+            );
+
+            assert.deepEqual(json.schema, {
+                primaryColor: {default: ['literal', '#ff0000'], type: 'color'},
+                showLabels: {default: ['literal', true], type: 'boolean'}
+            });
+        });
+
+        it('should render layers inside schema', () => {
+            const json = render(
+                <Style>
+                    <Schema primaryColor={{default: ['literal', '#ff0000'], type: 'color'}}>
+                        <VectorSource id="streets" url="mapbox://mapbox.mapbox-streets-v8" />
+                        <LineLayer id="roads" source="streets" source-layer="road" paint={{'line-color': '#000'}} />
+                    </Schema>
+                </Style>
+            );
+
+            assert.deepEqual(json.sources.streets, {
+                type: 'vector',
+                url: 'mapbox://mapbox.mapbox-streets-v8'
+            });
+            assert.equal(json.layers[0]?.id, 'roads');
+        });
+
+        it('should render config expressions in layer paint', () => {
+            function RoadsLayer() {
+                const color = useConfig('primaryColor');
+                return <LineLayer id="roads" source="streets" source-layer="road" paint={{'line-color': color}} />;
+            }
+
+            const json = render(
+                <Style>
+                    <Schema primaryColor={{default: ['literal', '#ff0000'], type: 'color'}}>
+                        <VectorSource id="streets" url="mapbox://mapbox.mapbox-streets-v8" />
+                        <RoadsLayer />
+                    </Schema>
+                </Style>
+            );
+
+            assert.deepEqual(json.layers[0]?.paint, {
+                'line-color': ['config', 'primaryColor']
+            });
+        });
+
+        it('should not include schema if not specified', () => {
+            const json = render(<Style />);
+            assert.equal('schema' in json, false);
+        });
+
+        it('should throw on duplicate schema', () => {
+            assert.throws(
+                () => render(
+                    <Style>
+                        <Schema primaryColor={{default: ['literal', '#ff0000']}} />
+                        <Schema showLabels={{default: ['literal', true]}} />
+                    </Style>
+                ),
+                {message: 'Only one <Schema> component allowed'}
+            );
+        });
+
+        it('should throw when useConfig is called outside Schema', () => {
+            function InvalidLayer() {
+                const color = useConfig('primaryColor');
+                return <LineLayer id="roads" source="streets" source-layer="road" paint={{'line-color': color}} />;
+            }
+
+            assert.throws(
+                () => render(
+                    <Style>
+                        <VectorSource id="streets" url="mapbox://mapbox.mapbox-streets-v8" />
+                        <InvalidLayer />
+                    </Style>
+                ),
+                {message: 'useSchema must be used within a <Schema> component'}
+            );
+        });
+
+        it('should throw when useConfig references undefined option', () => {
+            function InvalidLayer() {
+                const color = useConfig('nonexistent');
+                return <LineLayer id="roads" source="streets" source-layer="road" paint={{'line-color': color}} />;
+            }
+
+            assert.throws(
+                () => render(
+                    <Style>
+                        <Schema primaryColor={{default: ['literal', '#ff0000']}}>
+                            <VectorSource id="streets" url="mapbox://mapbox.mapbox-streets-v8" />
+                            <InvalidLayer />
+                        </Schema>
+                    </Style>
+                ),
+                {message: /Config option "nonexistent" is not defined in schema/}
+            );
+        });
+
+        it('should render schema with all option properties', () => {
+            const json = render(
+                <Style>
+                    <Schema
+                        fontSize={{
+                            default: ['literal', 14],
+                            type: 'number',
+                            minValue: 8,
+                            maxValue: 24,
+                            stepValue: 2
+                        }}
+                        theme={{
+                            default: ['literal', 'light'],
+                            values: ['light', 'dark', 'auto']
+                        }}
+                        colors={{
+                            default: ['literal', ['#000', '#fff']],
+                            array: true
+                        }}
+                        custom={{
+                            default: ['literal', 'value'],
+                            metadata: {description: 'Custom option'}
+                        }}
+                    >
+                        <BackgroundLayer id="bg" paint={{'background-color': '#000'}} />
+                    </Schema>
+                </Style>
+            );
+
+            assert.deepEqual(json.schema?.fontSize, {
+                default: ['literal', 14],
+                type: 'number',
+                minValue: 8,
+                maxValue: 24,
+                stepValue: 2
+            });
+            assert.deepEqual(json.schema?.theme, {
+                default: ['literal', 'light'],
+                values: ['light', 'dark', 'auto']
+            });
+            assert.deepEqual(json.schema?.colors, {
+                default: ['literal', ['#000', '#fff']],
+                array: true
+            });
+            assert.deepEqual(json.schema?.custom, {
+                default: ['literal', 'value'],
+                metadata: {description: 'Custom option'}
+            });
         });
     });
 });

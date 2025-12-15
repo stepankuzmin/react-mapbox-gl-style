@@ -17,7 +17,7 @@ declare module 'react-reconciler' {
  */
 export type Node = {
     type: 'style' | 'source' | 'layer' | 'terrain' | 'fog' | 'transition' | 'projection'
-      | 'lights' | 'ambient-light' | 'directional-light' | 'flat-light';
+      | 'lights' | 'ambient-light' | 'directional-light' | 'flat-light' | 'schema';
     props: Record<string, unknown> & {children?: never};
     children: Node[];
 };

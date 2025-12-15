@@ -1,5 +1,6 @@
 export {render} from './render.js';
 export {Style, type StyleProps} from './components/Style.js';
+export {Schema, useSchema, useConfig, type SchemaProps, type SchemaSpecification, type OptionSpecification, type ConfigExpression} from './components/Schema.js';
 export {Source, type SourceProps} from './components/Source.js';
 export {Layer, type LayerProps} from './components/Layer.js';
 export {Terrain, type TerrainProps} from './components/Terrain.js';
@@ -15,6 +16,9 @@ export {GeoJSONSource, type GeoJSONSourceProps} from './components/GeoJSONSource
 export {RasterSource, type RasterSourceProps} from './components/RasterSource.js';
 export {RasterArraySource, type RasterArraySourceProps} from './components/RasterArraySource.js';
 export {RasterDemSource, type RasterDemSourceProps} from './components/RasterDemSource.js';
+export {ImageSource, type ImageSourceProps} from './components/ImageSource.js';
+export {VideoSource, type VideoSourceProps} from './components/VideoSource.js';
+export {ModelSource, type ModelSourceProps} from './components/ModelSource.js';
 export {BackgroundLayer, type BackgroundLayerProps} from './components/BackgroundLayer.js';
 export {BuildingLayer, type BuildingLayerProps} from './components/BuildingLayer.js';
 export {CircleLayer, type CircleLayerProps} from './components/CircleLayer.js';

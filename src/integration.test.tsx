@@ -5,9 +5,36 @@ import {render} from './render.js';
 import {Style} from './components/Style.js';
 import {Source} from './components/Source.js';
 import {Layer} from './components/Layer.js';
+import {createSchema} from './components/Schema.js';
 
 describe('Integration tests', () => {
     describe('React Context integration', () => {
+        it('should work with Schema Context', () => {
+            // const {Schema, useSchema} = createSchema({primaryColor: 'red', secondaryColor: 'blue', size: 10});
+
+            const {Schema, useConfig} = createSchema({
+                showLabels: {default: ['literal', true], type: 'boolean'},
+                primaryColor: {default: ['literal', '#ff0000'], type: 'color'}
+            });
+
+            function ThemedLayer() {
+                const primaryColor = useConfig('primaryColor');
+                return <Layer id="themed" type="background" paint={{'background-color': primaryColor}} />;
+            }
+
+            const json = render(
+                <Style>
+                    <Schema>
+                        <ThemedLayer />
+                    </Schema>
+                </Style>
+            );
+
+            assert.deepEqual(json.layers, [
+                {id: 'themed', type: 'background', paint: {'background-color': '#ff0000'}}
+            ]);
+        });
+
         it('should work with React Context', () => {
             const ThemeContext = createContext({color: '#default'});
 
