@@ -4,6 +4,7 @@ import {render} from './render.js';
 import {Style} from './components/Style.js';
 import {Source} from './components/Source.js';
 import {Layer} from './components/Layer.js';
+import {Terrain} from './components/Terrain.js';
 
 describe('render', () => {
     it('should render an empty style', () => {
@@ -218,6 +219,41 @@ describe('render', () => {
                     </Style>
                 );
             });
+        });
+    });
+
+    describe('terrain', () => {
+        it('should render terrain', () => {
+            const json = render(
+                <Style>
+                    <Source id="mapbox-dem" type="raster-dem" url="mapbox://mapbox.terrain-rgb" />
+                    <Terrain source="mapbox-dem" exaggeration={1.5} />
+                </Style>
+            );
+
+            assert.deepEqual(json.terrain, {
+                source: 'mapbox-dem',
+                exaggeration: 1.5
+            });
+        });
+
+        it('should not include terrain if not specified', () => {
+            const json = render(<Style />);
+            assert.equal('terrain' in json, false);
+        });
+
+        it('should throw on duplicate terrain', () => {
+            assert.throws(
+                () => render(
+                    <Style>
+                        <Source id="dem1" type="raster-dem" url="mapbox://dem1" />
+                        <Source id="dem2" type="raster-dem" url="mapbox://dem2" />
+                        <Terrain source="dem1" />
+                        <Terrain source="dem2" />
+                    </Style>
+                ),
+                {message: 'Only one <Terrain> component allowed'}
+            );
         });
     });
 });
