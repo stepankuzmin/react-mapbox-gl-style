@@ -99,7 +99,7 @@ describe('Integration tests', () => {
                 return <Layer id="bg" type="background" paint={{'background-color': color}} />;
             }
 
-            function WaterLayer({color, source}: {color: string, source: string}) {
+            function WaterLayer({color, source}: {color: string; source: string}) {
                 return <Layer id="water" type="fill" source={source} paint={{'fill-color': color}} />;
             }
 

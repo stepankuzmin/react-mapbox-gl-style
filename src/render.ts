@@ -6,10 +6,12 @@ import type {StyleNode} from './reconciler.js';
 
 export function render(element: ReactElement): StyleSpecification {
     const container = {children: [] as StyleNode[]};
+
     let renderError: Error | undefined;
     const captureError = (error: Error) => {
         renderError = error;
     };
+
     // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
     const root = reconciler.createContainer(
         container,
@@ -24,6 +26,7 @@ export function render(element: ReactElement): StyleSpecification {
         () => {}, // transitionCallbacks
         null // formState
     );
+
     reconciler.updateContainerSync(element, root, null);
     reconciler.flushSyncWork();
 

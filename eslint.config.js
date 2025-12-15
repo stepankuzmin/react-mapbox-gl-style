@@ -25,6 +25,12 @@ export default tseslint.config(
       '@stylistic/jsx-indent-props': ['error', 4],
       '@stylistic/comma-dangle': ['error', 'never'],
       '@stylistic/object-curly-spacing': ['error', 'never'],
+      '@stylistic/member-delimiter-style': ['error', {
+        multiline: {
+          delimiter: 'semi',
+          requireLast: true,
+        },
+      }],
     },
   },
   {

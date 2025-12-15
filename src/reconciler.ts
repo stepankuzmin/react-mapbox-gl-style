@@ -1,16 +1,16 @@
 import ReactReconciler from 'react-reconciler';
 
 export type StyleNode = {
-    type: 'style' | 'source' | 'layer'
-    props: Record<string, unknown>
-    children: StyleNode[]
+    type: 'style' | 'source' | 'layer';
+    props: Record<string, unknown>;
+    children: StyleNode[];
 };
 
 declare module 'react-reconciler' {
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     interface Reconciler<Container, Instance, TextInstance, SuspenseInstance, FormInstance, PublicInstance> {
-        updateContainerSync(element: React.ReactNode, container: unknown, parentComponent?: null): void
-        flushSyncWork(): void
+        updateContainerSync(element: React.ReactNode, container: unknown, parentComponent?: null): void;
+        flushSyncWork(): void;
     }
 }
 
