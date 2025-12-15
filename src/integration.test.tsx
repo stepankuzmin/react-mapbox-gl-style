@@ -60,8 +60,9 @@ describe('Integration tests', () => {
             function ConditionalLayers({showWater}: {showWater: boolean}) {
                 return (
                     <Style>
+                        <Source id="water-source" type="vector" url="mapbox://water" />
                         <Layer id="background" type="background" paint={{'background-color': '#000'}} />
-                        {showWater && <Layer id="water" type="fill" source="water-source" paint={{'fill-color': '#00f'}} />}
+                        {showWater && <Layer id="water" type="fill" source="water-source" source-layer="water" paint={{'fill-color': '#00f'}} />}
                     </Style>
                 );
             }
@@ -69,7 +70,7 @@ describe('Integration tests', () => {
             const withWater = render(<ConditionalLayers showWater={true} />);
             assert.deepEqual(withWater.layers, [
                 {id: 'background', type: 'background', paint: {'background-color': '#000'}},
-                {id: 'water', type: 'fill', source: 'water-source', paint: {'fill-color': '#00f'}}
+                {'id': 'water', 'type': 'fill', 'source': 'water-source', 'source-layer': 'water', 'paint': {'fill-color': '#00f'}}
             ]);
 
             const withoutWater = render(<ConditionalLayers showWater={false} />);
@@ -100,7 +101,7 @@ describe('Integration tests', () => {
             }
 
             function WaterLayer({color, source}: {color: string; source: string}) {
-                return <Layer id="water" type="fill" source={source} paint={{'fill-color': color}} />;
+                return <Layer id="water" type="fill" source={source} source-layer="water" paint={{'fill-color': color}} />;
             }
 
             const json = render(
@@ -113,7 +114,7 @@ describe('Integration tests', () => {
 
             assert.deepEqual(json.layers, [
                 {id: 'bg', type: 'background', paint: {'background-color': '#f0f0f0'}},
-                {id: 'water', type: 'fill', source: 'streets', paint: {'fill-color': '#a0cfdf'}}
+                {'id': 'water', 'type': 'fill', 'source': 'streets', 'source-layer': 'water', 'paint': {'fill-color': '#a0cfdf'}}
             ]);
         });
 
@@ -153,7 +154,7 @@ describe('Integration tests', () => {
             function WaterLayer({visible}: {visible: boolean}) {
                 const theme = useContext(ThemeContext);
                 if (!visible) return null;
-                return <Layer id="water" type="fill" source="mapbox-streets" paint={{'fill-color': theme.water}} />;
+                return <Layer id="water" type="fill" source="mapbox-streets" source-layer="water" paint={{'fill-color': theme.water}} />;
             }
 
             const darkTheme = {water: '#1a365d', background: '#1a202c'};
@@ -175,7 +176,7 @@ describe('Integration tests', () => {
                 },
                 layers: [
                     {id: 'background', type: 'background', paint: {'background-color': '#1a202c'}},
-                    {id: 'water', type: 'fill', source: 'mapbox-streets', paint: {'fill-color': '#1a365d'}}
+                    {'id': 'water', 'type': 'fill', 'source': 'mapbox-streets', 'source-layer': 'water', 'paint': {'fill-color': '#1a365d'}}
                 ]
             });
         });

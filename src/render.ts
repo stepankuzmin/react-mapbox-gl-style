@@ -1,11 +1,28 @@
+import {validate as validateStyle} from '@mapbox/mapbox-gl-style-spec';
 import {reconciler} from './reconciler.js';
 
 import type {ReactElement} from 'react';
-import type {StyleSpecification, SourceSpecification, LayerSpecification} from '@mapbox/mapbox-gl-style-spec/types.ts';
-import type {StyleNode} from './reconciler.js';
+import type {StyleSpecification, SourcesSpecification, SourceSpecification, LayerSpecification} from '@mapbox/mapbox-gl-style-spec/types.ts';
+import type {Node} from './reconciler.js';
+
+// export type StyleNode = {
+//     type: 'style';
+//     props: StyleSpecification;
+//     children: (SourceNode | LayerNode)[];
+// };
+
+// export type SourceNode = {
+//     type: 'source';
+//     props: {id: string} & SourceSpecification;
+// };
+
+// export type LayerNode = {
+//     type: 'layer';
+//     props: LayerSpecification;
+// };
 
 export function render(element: ReactElement): StyleSpecification {
-    const container = {children: [] as StyleNode[]};
+    const container = {children: [] as Node[]};
 
     let renderError: Error | undefined;
     const captureError = (error: Error) => {
@@ -48,18 +65,27 @@ export function render(element: ReactElement): StyleSpecification {
         throw new Error('Root element must be <Style>');
     }
 
-    const sources: {[id: string]: SourceSpecification} = {};
+    const sources: SourcesSpecification = {};
     const layers: LayerSpecification[] = [];
 
     for (const child of node.children) {
         if (child.type === 'source') {
-            const {id, ...rest} = child.props as {id: string} & SourceSpecification;
+            const {id, children: _, ...rest} = child.props as {id: string; children?: unknown} & Record<string, unknown>;
             sources[id] = rest as SourceSpecification;
         }
         else if (child.type === 'layer') {
-            layers.push(child.props as LayerSpecification);
+            const {children: _, ...rest} = child.props as {children?: unknown} & Record<string, unknown>;
+            layers.push(rest as LayerSpecification);
         }
     }
 
-    return {version: node.props.version as 8, sources, layers};
+    const style = {version: node.props.version as 8, sources, layers};
+
+    const errors = validateStyle(style);
+    if (errors.length > 0) {
+        const messages = errors.map(e => `  ${e.message}`).join('\n');
+        throw new Error(`Style validation failed with ${errors.length} error(s):\n${messages}`);
+    }
+
+    return style;
 }

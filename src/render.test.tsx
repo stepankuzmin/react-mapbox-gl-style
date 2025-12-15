@@ -16,11 +16,11 @@ describe('render', () => {
         });
     });
 
-    it('should render style with custom version', () => {
-        const json = render(<Style version={9} />);
+    it('should render style with version 8', () => {
+        const json = render(<Style version={8} />);
 
         assert.deepEqual(json, {
-            version: 9,
+            version: 8,
             sources: {},
             layers: []
         });
@@ -63,7 +63,7 @@ describe('render', () => {
             <Style>
                 <Source id="mapbox-streets" type="vector" url="mapbox://mapbox.mapbox-streets-v8" />
                 <Layer id="background" type="background" paint={{'background-color': '#f8f4f0'}} />
-                <Layer id="water" type="fill" source="mapbox-streets" paint={{'fill-color': '#a0cfdf'}} />
+                <Layer id="water" type="fill" source="mapbox-streets" source-layer="water" paint={{'fill-color': '#a0cfdf'}} />
             </Style>
         );
 
@@ -77,7 +77,7 @@ describe('render', () => {
             },
             layers: [
                 {id: 'background', type: 'background', paint: {'background-color': '#f8f4f0'}},
-                {id: 'water', type: 'fill', source: 'mapbox-streets', paint: {'fill-color': '#a0cfdf'}}
+                {'id': 'water', 'type': 'fill', 'source': 'mapbox-streets', 'source-layer': 'water', 'paint': {'fill-color': '#a0cfdf'}}
             ]
         });
     });
@@ -112,7 +112,7 @@ describe('render', () => {
     it('should not include children in source props', () => {
         const json = render(
             <Style>
-                <Source id="test" type="vector" />
+                <Source id="test" type="vector" url="mapbox://test" />
             </Style>
         );
 
@@ -123,17 +123,19 @@ describe('render', () => {
     it('should render layer with multiple paint properties', () => {
         const json = render(
             <Style>
+                <Source id="test-source" type="vector" url="mapbox://test" />
                 <Layer
                     id="complex"
                     type="fill"
                     source="test-source"
+                    source-layer="test-layer"
                     paint={{'fill-color': '#fff', 'fill-opacity': 0.8}}
                 />
             </Style>
         );
 
         assert.deepEqual(json.layers, [
-            {id: 'complex', type: 'fill', source: 'test-source', paint: {'fill-color': '#fff', 'fill-opacity': 0.8}}
+            {'id': 'complex', 'type': 'fill', 'source': 'test-source', 'source-layer': 'test-layer', 'paint': {'fill-color': '#fff', 'fill-opacity': 0.8}}
         ]);
     });
 
@@ -168,5 +170,54 @@ describe('render', () => {
             ),
             {message: 'Only one root element allowed, got 2'}
         );
+    });
+
+    describe('validation', () => {
+        it('should throw when layer is missing required id', () => {
+            assert.throws(
+                // @ts-expect-error - Testing runtime validation
+                () => render(<Style><Layer type="background" /></Style>),
+                {message: /Style validation failed/}
+            );
+        });
+
+        it('should throw when layer is missing required type', () => {
+            assert.throws(
+                // @ts-expect-error - Testing runtime validation
+                () => render(<Style><Layer id="test" /></Style>),
+                {message: /Style validation failed/}
+            );
+        });
+
+        it('should throw when layer references non-existent source', () => {
+            assert.throws(
+                () => render(
+                    <Style>
+                        <Layer id="test" type="fill" source="non-existent" />
+                    </Style>
+                ),
+                {message: /Style validation failed/}
+            );
+        });
+
+        it('should throw when source is missing required type', () => {
+            assert.throws(
+                // @ts-expect-error - Testing runtime validation
+                () => render(<Style><Source id="test" /></Style>),
+                {message: /Style validation failed/}
+            );
+        });
+
+        it('should pass validation for valid styles', () => {
+            assert.doesNotThrow(() => {
+                render(
+                    <Style>
+                        <Source id="mapbox-streets" type="vector" url="mapbox://mapbox.mapbox-streets-v8" />
+                        <Layer id="background" type="background" paint={{'background-color': '#f8f4f0'}} />
+                        <Layer id="water" type="fill" source="mapbox-streets" source-layer="water" paint={{'fill-color': '#a0cfdf'}} />
+                    </Style>
+                );
+            });
+        });
     });
 });

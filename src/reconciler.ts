@@ -1,11 +1,5 @@
 import ReactReconciler from 'react-reconciler';
 
-export type StyleNode = {
-    type: 'style' | 'source' | 'layer';
-    props: Record<string, unknown>;
-    children: StyleNode[];
-};
-
 declare module 'react-reconciler' {
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     interface Reconciler<Container, Instance, TextInstance, SuspenseInstance, FormInstance, PublicInstance> {
@@ -13,6 +7,12 @@ declare module 'react-reconciler' {
         flushSyncWork(): void;
     }
 }
+
+export type Node = {
+    type: 'style' | 'source' | 'layer';
+    props: Record<string, unknown>;
+    children: Node[];
+};
 
 // DefaultEventPriority from react-reconciler/constants
 const DefaultEventPriority = 32;
@@ -28,7 +28,7 @@ export const reconciler = ReactReconciler({
     cancelTimeout: clearTimeout,
     noTimeout: -1,
 
-    createInstance(type: StyleNode['type'], props: Record<string, unknown>): StyleNode {
+    createInstance(type: Node['type'], props: Node['props']): Node {
         const {children: _, ...rest} = props;
         return {type, props: rest, children: []};
     },
@@ -38,26 +38,29 @@ export const reconciler = ReactReconciler({
     },
 
     // Called during initial render to build parent-child relationships
-    appendInitialChild(parent: StyleNode, child: StyleNode) {
+    appendInitialChild(parent: Node, child: Node) {
+        if (child.type === 'style') {
+            throw new Error('<Style> components cannot be children of other components');
+        }
         parent.children.push(child);
     },
 
     // Persistence mode: create a new child set for container updates
-    createContainerChildSet: (): StyleNode[] => [],
+    createContainerChildSet: (): Node[] => [],
 
-    appendChildToContainerChildSet(childSet: StyleNode[], child: StyleNode) {
+    appendChildToContainerChildSet(childSet: Node[], child: Node) {
         childSet.push(child);
     },
 
     finalizeContainerChildren() {},
 
-    replaceContainerChildren(container: {children: StyleNode[]}, newChildren: StyleNode[]) {
+    replaceContainerChildren(container: {children: Node[]}, newChildren: Node[]) {
         container.children = newChildren;
     },
 
     // Clone node with new props/children for updates
     // @ts-expect-error - React 19 signature differs from @types/react-reconciler
-    cloneInstance(node: StyleNode, _type: string, _oldProps: Record<string, unknown>, newProps: Record<string, unknown>, keepChildren: boolean, newChildSet: StyleNode[] | null): StyleNode {
+    cloneInstance(node: Node, _type: string, _oldProps: Record<string, unknown>, newProps: Record<string, unknown>, keepChildren: boolean, newChildSet: Node[] | null): Node {
         const {children: _, ...rest} = newProps;
         return {
             type: node.type,
@@ -70,7 +73,7 @@ export const reconciler = ReactReconciler({
     shouldSetTextContent: () => false,
     getRootHostContext: () => ({}),
     getChildHostContext: (ctx: unknown) => ctx,
-    getPublicInstance: (node: StyleNode) => node,
+    getPublicInstance: (node: Node) => node,
     prepareForCommit: () => null,
     resetAfterCommit() {},
     trackSchedulerEvent() {},
