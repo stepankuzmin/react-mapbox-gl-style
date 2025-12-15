@@ -22,6 +22,8 @@ export default tseslint.config(
         varsIgnorePattern: '^_',
       }],
       '@stylistic/semi': ['error', 'always'],
+      '@stylistic/indent': ['error', 4],
+      '@stylistic/jsx-indent-props': ['error', 4],
       '@stylistic/comma-dangle': ['error', 'never'],
       '@stylistic/object-curly-spacing': ['error', 'never'],
     },
