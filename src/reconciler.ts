@@ -8,9 +8,16 @@ declare module 'react-reconciler' {
     }
 }
 
+/**
+ * Internal node representation for the reconciler.
+ *
+ * Note: `props` never contains React's 'children' property - the reconciler
+ * strips it during createInstance/cloneInstance and stores children separately
+ * in the `children` array. This is enforced at compile-time via `children?: never`.
+ */
 export type Node = {
     type: 'style' | 'source' | 'layer';
-    props: Record<string, unknown>;
+    props: Record<string, unknown> & {children?: never};
     children: Node[];
 };
 

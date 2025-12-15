@@ -5,22 +5,6 @@ import type {ReactElement} from 'react';
 import type {StyleSpecification, SourcesSpecification, SourceSpecification, LayerSpecification} from '@mapbox/mapbox-gl-style-spec/types.ts';
 import type {Node} from './reconciler.js';
 
-// export type StyleNode = {
-//     type: 'style';
-//     props: StyleSpecification;
-//     children: (SourceNode | LayerNode)[];
-// };
-
-// export type SourceNode = {
-//     type: 'source';
-//     props: {id: string} & SourceSpecification;
-// };
-
-// export type LayerNode = {
-//     type: 'layer';
-//     props: LayerSpecification;
-// };
-
 export function render(element: ReactElement): StyleSpecification {
     const container = {children: [] as Node[]};
 
@@ -51,9 +35,9 @@ export function render(element: ReactElement): StyleSpecification {
         throw renderError;
     }
 
-    const [node, ...rest] = container.children;
+    const [styleNode, ...rest] = container.children;
 
-    if (!node) {
+    if (!styleNode) {
         throw new Error('Root element must be a <Style> component');
     }
 
@@ -61,25 +45,28 @@ export function render(element: ReactElement): StyleSpecification {
         throw new Error('Only one root element allowed, got ' + container.children.length);
     }
 
-    if (node.type !== 'style') {
+    if (styleNode.type !== 'style') {
         throw new Error('Root element must be <Style>');
     }
 
     const sources: SourcesSpecification = {};
     const layers: LayerSpecification[] = [];
 
-    for (const child of node.children) {
+    for (const child of styleNode.children) {
         if (child.type === 'source') {
-            const {id, children: _, ...rest} = child.props as {id: string; children?: unknown} & Record<string, unknown>;
-            sources[id] = rest as SourceSpecification;
+            const {id, ...rest} = child.props as {id: string} & SourceSpecification;
+            sources[id] = rest;
         }
         else if (child.type === 'layer') {
-            const {children: _, ...rest} = child.props as {children?: unknown} & Record<string, unknown>;
-            layers.push(rest as LayerSpecification);
+            layers.push(child.props as LayerSpecification);
         }
     }
 
-    const style = {version: node.props.version as 8, sources, layers};
+    const style = {
+        ...styleNode.props as StyleSpecification,
+        sources,
+        layers
+    };
 
     const errors = validateStyle(style);
     if (errors.length > 0) {
