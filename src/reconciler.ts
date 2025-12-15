@@ -16,7 +16,8 @@ declare module 'react-reconciler' {
  * in the `children` array. This is enforced at compile-time via `children?: never`.
  */
 export type Node = {
-    type: 'style' | 'source' | 'layer' | 'terrain' | 'fog' | 'transition' | 'projection';
+    type: 'style' | 'source' | 'layer' | 'terrain' | 'fog' | 'transition' | 'projection'
+      | 'lights' | 'ambient-light' | 'directional-light' | 'flat-light';
     props: Record<string, unknown> & {children?: never};
     children: Node[];
 };

@@ -2,7 +2,7 @@ import {validate as validateStyle} from '@mapbox/mapbox-gl-style-spec';
 import {reconciler} from './reconciler.js';
 
 import type {ReactElement} from 'react';
-import type {StyleSpecification, SourcesSpecification, SourceSpecification, LayerSpecification, TerrainSpecification, FogSpecification, TransitionSpecification, ProjectionSpecification} from '@mapbox/mapbox-gl-style-spec/types.ts';
+import type {StyleSpecification, SourcesSpecification, SourceSpecification, LayerSpecification, TerrainSpecification, FogSpecification, TransitionSpecification, ProjectionSpecification, LightsSpecification} from '@mapbox/mapbox-gl-style-spec/types.ts';
 import type {Node} from './reconciler.js';
 
 export function render(element: ReactElement): StyleSpecification {
@@ -51,6 +51,7 @@ export function render(element: ReactElement): StyleSpecification {
     let fog: FogSpecification | undefined;
     let transition: TransitionSpecification | undefined;
     let projection: ProjectionSpecification | undefined;
+    let lights: LightsSpecification[] | undefined;
 
     for (const child of styleNode.children) {
         if (child.type === 'source') {
@@ -84,6 +85,9 @@ export function render(element: ReactElement): StyleSpecification {
             }
             projection = child.props as ProjectionSpecification;
         }
+        else if (child.type === 'lights') {
+            lights = child.children.map(lightNode => lightNode.props as LightsSpecification);
+        }
     }
 
     const style: StyleSpecification = {
@@ -93,7 +97,8 @@ export function render(element: ReactElement): StyleSpecification {
         ...(terrain !== undefined && {terrain}),
         ...(fog !== undefined && {fog}),
         ...(transition !== undefined && {transition}),
-        ...(projection !== undefined && {projection})
+        ...(projection !== undefined && {projection}),
+        ...(lights !== undefined && {lights})
     };
 
     const errors = validateStyle(style);

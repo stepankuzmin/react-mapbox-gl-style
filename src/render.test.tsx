@@ -8,6 +8,10 @@ import {Terrain} from './components/Terrain.js';
 import {Fog} from './components/Fog.js';
 import {Transition} from './components/Transition.js';
 import {Projection} from './components/Projection.js';
+import {Lights} from './components/Lights.js';
+import {AmbientLight} from './components/AmbientLight.js';
+import {DirectionalLight} from './components/DirectionalLight.js';
+import {FlatLight} from './components/FlatLight.js';
 
 describe('render', () => {
     it('should render an empty style', () => {
@@ -350,6 +354,44 @@ describe('render', () => {
                 ),
                 {message: 'Only one <Projection> component allowed'}
             );
+        });
+    });
+
+    describe('lights', () => {
+        it('should render lights with ambient light', () => {
+            const json = render(
+                <Style>
+                    <Lights>
+                        <AmbientLight id="ambient" properties={{intensity: 0.5}} />
+                    </Lights>
+                </Style>
+            );
+
+            assert.deepEqual(json.lights, [
+                {id: 'ambient', type: 'ambient', properties: {intensity: 0.5}}
+            ]);
+        });
+
+        it('should render lights with multiple types', () => {
+            const json = render(
+                <Style>
+                    <Lights>
+                        <AmbientLight id="ambient" properties={{intensity: 0.3}} />
+                        <DirectionalLight id="sun" properties={{direction: [0, 0], intensity: 0.8}} />
+                        <FlatLight id="flat" properties={{intensity: 0.5}} />
+                    </Lights>
+                </Style>
+            );
+
+            assert.equal(json.lights?.length, 3);
+            assert.equal(json.lights?.[0]?.type, 'ambient');
+            assert.equal(json.lights?.[1]?.type, 'directional');
+            assert.equal(json.lights?.[2]?.type, 'flat');
+        });
+
+        it('should not include lights if not specified', () => {
+            const json = render(<Style />);
+            assert.equal('lights' in json, false);
         });
     });
 });

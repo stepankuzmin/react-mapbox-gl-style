@@ -6,3 +6,7 @@ export {Terrain, type TerrainProps} from './components/Terrain.js';
 export {Fog, type FogProps} from './components/Fog.js';
 export {Transition, type TransitionProps} from './components/Transition.js';
 export {Projection, type ProjectionProps} from './components/Projection.js';
+export {Lights, type LightsProps} from './components/Lights.js';
+export {AmbientLight, type AmbientLightProps} from './components/AmbientLight.js';
+export {DirectionalLight, type DirectionalLightProps} from './components/DirectionalLight.js';
+export {FlatLight, type FlatLightProps} from './components/FlatLight.js';
