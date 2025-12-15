@@ -5,6 +5,7 @@ import {Style} from './components/Style.js';
 import {Source} from './components/Source.js';
 import {Layer} from './components/Layer.js';
 import {Terrain} from './components/Terrain.js';
+import {Fog} from './components/Fog.js';
 
 describe('render', () => {
     it('should render an empty style', () => {
@@ -253,6 +254,38 @@ describe('render', () => {
                     </Style>
                 ),
                 {message: 'Only one <Terrain> component allowed'}
+            );
+        });
+    });
+
+    describe('fog', () => {
+        it('should render fog', () => {
+            const json = render(
+                <Style>
+                    <Fog range={[0.5, 10]} color="#ffffff" />
+                </Style>
+            );
+
+            assert.deepEqual(json.fog, {
+                range: [0.5, 10],
+                color: '#ffffff'
+            });
+        });
+
+        it('should not include fog if not specified', () => {
+            const json = render(<Style />);
+            assert.equal('fog' in json, false);
+        });
+
+        it('should throw on duplicate fog', () => {
+            assert.throws(
+                () => render(
+                    <Style>
+                        <Fog range={[0, 5]} color="#000" />
+                        <Fog range={[1, 10]} color="#fff" />
+                    </Style>
+                ),
+                {message: 'Only one <Fog> component allowed'}
             );
         });
     });

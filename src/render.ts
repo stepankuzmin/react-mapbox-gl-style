@@ -2,7 +2,7 @@ import {validate as validateStyle} from '@mapbox/mapbox-gl-style-spec';
 import {reconciler} from './reconciler.js';
 
 import type {ReactElement} from 'react';
-import type {StyleSpecification, SourcesSpecification, SourceSpecification, LayerSpecification, TerrainSpecification} from '@mapbox/mapbox-gl-style-spec/types.ts';
+import type {StyleSpecification, SourcesSpecification, SourceSpecification, LayerSpecification, TerrainSpecification, FogSpecification} from '@mapbox/mapbox-gl-style-spec/types.ts';
 import type {Node} from './reconciler.js';
 
 export function render(element: ReactElement): StyleSpecification {
@@ -48,6 +48,7 @@ export function render(element: ReactElement): StyleSpecification {
     const sources: SourcesSpecification = {};
     const layers: LayerSpecification[] = [];
     let terrain: TerrainSpecification | undefined;
+    let fog: FogSpecification | undefined;
 
     for (const child of styleNode.children) {
         if (child.type === 'source') {
@@ -63,13 +64,20 @@ export function render(element: ReactElement): StyleSpecification {
             }
             terrain = child.props as TerrainSpecification;
         }
+        else if (child.type === 'fog') {
+            if (fog !== undefined) {
+                throw new Error('Only one <Fog> component allowed');
+            }
+            fog = child.props as FogSpecification;
+        }
     }
 
     const style: StyleSpecification = {
         ...styleNode.props as StyleSpecification,
         sources,
         layers,
-        ...(terrain !== undefined && {terrain})
+        ...(terrain !== undefined && {terrain}),
+        ...(fog !== undefined && {fog})
     };
 
     const errors = validateStyle(style);
