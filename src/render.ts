@@ -37,16 +37,12 @@ export function render(element: ReactElement): StyleSpecification {
 
     const [styleNode, ...rest] = container.children;
 
-    if (!styleNode) {
+    if (!styleNode || styleNode.type !== 'style') {
         throw new Error('Root element must be a <Style> component');
     }
 
     if (rest.length > 0) {
-        throw new Error('Only one root element allowed, got ' + container.children.length);
-    }
-
-    if (styleNode.type !== 'style') {
-        throw new Error('Root element must be <Style>');
+        throw new Error('Only one root <Style> component allowed, got ' + container.children.length);
     }
 
     const sources: SourcesSpecification = {};

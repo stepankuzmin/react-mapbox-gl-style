@@ -149,14 +149,14 @@ describe('render', () => {
     it('should throw if root is not a Style component', () => {
         assert.throws(
             () => render(<Layer id="test" type="background" />),
-            {message: 'Root element must be <Style>'}
+            {message: 'Root element must be a <Style> component'}
         );
     });
 
     it('should throw if root is a Source component', () => {
         assert.throws(
             () => render(<Source id="test" type="vector" />),
-            {message: 'Root element must be <Style>'}
+            {message: 'Root element must be a <Style> component'}
         );
     });
 
@@ -168,7 +168,7 @@ describe('render', () => {
                     <Style />
                 </>
             ),
-            {message: 'Only one root element allowed, got 2'}
+            {message: 'Only one root <Style> component allowed, got 2'}
         );
     });
 
