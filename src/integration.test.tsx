@@ -10,12 +10,10 @@ import {createSchema} from './components/Schema.js';
 describe('Integration tests', () => {
     describe('React Context integration', () => {
         it('should work with Schema Context', () => {
-            // const {Schema, useSchema} = createSchema({primaryColor: 'red', secondaryColor: 'blue', size: 10});
-
-            const {Schema, useConfig} = createSchema({
+            const {schema, useConfig} = createSchema({
                 showLabels: {default: ['literal', true], type: 'boolean'},
                 primaryColor: {default: ['literal', '#ff0000'], type: 'color'}
-            });
+            } as const);
 
             function ThemedLayer() {
                 const primaryColor = useConfig('primaryColor');
@@ -23,15 +21,13 @@ describe('Integration tests', () => {
             }
 
             const json = render(
-                <Style>
-                    <Schema>
-                        <ThemedLayer />
-                    </Schema>
+                <Style schema={schema}>
+                    <ThemedLayer />
                 </Style>
             );
 
             assert.deepEqual(json.layers, [
-                {id: 'themed', type: 'background', paint: {'background-color': '#ff0000'}}
+                {id: 'themed', type: 'background', paint: {'background-color': ['config', 'primaryColor']}}
             ]);
         });
 
@@ -166,6 +162,117 @@ describe('Integration tests', () => {
                 {id: 'layer-1', type: 'background', paint: {'background-color': '#00ff00'}},
                 {id: 'layer-2', type: 'background', paint: {'background-color': '#0000ff'}}
             ]);
+        });
+    });
+
+    describe('Nested styles with schemas', () => {
+        it('should scope schema context to each Style subtree', () => {
+            // Outer schema with 'color' option
+            const {schema: outerSchema, useConfig: useOuterConfig} = createSchema({
+                color: {default: ['literal', '#outer'], type: 'color'}
+            } as const);
+
+            // Inner schema with 'size' option
+            const {schema: innerSchema, useConfig: useInnerConfig} = createSchema({
+                size: {default: ['literal', 10], type: 'number'}
+            } as const);
+
+            function OuterLayer() {
+                const color = useOuterConfig('color');
+                return <Layer id="outer" type="background" paint={{'background-color': color}} />;
+            }
+
+            function InnerLayer() {
+                const size = useInnerConfig('size');
+                return <Layer id="inner" type="circle" source="points" paint={{'circle-radius': size}} />;
+            }
+
+            // Render outer style - inner style is a separate render call (realistic scenario)
+            const outerJson = render(
+                <Style schema={outerSchema}>
+                    <OuterLayer />
+                </Style>
+            );
+
+            const innerJson = render(
+                <Style schema={innerSchema}>
+                    <Source id="points" type="geojson" data={{type: 'FeatureCollection', features: []}} />
+                    <InnerLayer />
+                </Style>
+            );
+
+            // Each style has its own schema
+            assert.deepEqual(outerJson.schema, {color: {default: ['literal', '#outer'], type: 'color'}});
+            assert.deepEqual(innerJson.schema, {size: {default: ['literal', 10], type: 'number'}});
+
+            // Each layer uses correct config
+            assert.deepEqual(outerJson.layers[0]?.paint, {'background-color': ['config', 'color']});
+            assert.deepEqual(innerJson.layers[0]?.paint, {'circle-radius': ['config', 'size']});
+        });
+
+        it('should allow Style without schema alongside Style with schema', () => {
+            const {schema, useConfig} = createSchema({
+                color: {default: ['literal', '#themed'], type: 'color'}
+            } as const);
+
+            function ThemedLayer() {
+                const color = useConfig('color');
+                return <Layer id="themed" type="background" paint={{'background-color': color}} />;
+            }
+
+            // Style with schema
+            const themedJson = render(
+                <Style schema={schema}>
+                    <ThemedLayer />
+                </Style>
+            );
+
+            // Style without schema
+            const plainJson = render(
+                <Style>
+                    <Layer id="plain" type="background" paint={{'background-color': '#ffffff'}} />
+                </Style>
+            );
+
+            assert.ok(themedJson.schema);
+            assert.equal('schema' in plainJson, false);
+        });
+
+        it('should isolate schema context between independent Style renders', () => {
+            const {schema: schemaA, useConfig: useConfigA} = createSchema({
+                optionA: {default: ['literal', 'valueA'], type: 'string'}
+            } as const);
+
+            const {schema: schemaB, useConfig: useConfigB} = createSchema({
+                optionB: {default: ['literal', 'valueB'], type: 'string'}
+            } as const);
+
+            function LayerA() {
+                const val = useConfigA('optionA');
+                return <Layer id="layerA" type="background" paint={{'background-color': val}} />;
+            }
+
+            function LayerB() {
+                const val = useConfigB('optionB');
+                return <Layer id="layerB" type="background" paint={{'background-color': val}} />;
+            }
+
+            // Render both styles independently
+            const jsonA = render(
+                <Style schema={schemaA}>
+                    <LayerA />
+                </Style>
+            );
+
+            const jsonB = render(
+                <Style schema={schemaB}>
+                    <LayerB />
+                </Style>
+            );
+
+            // Each reads from correct schema
+            assert.deepEqual(jsonA.layers[0]?.paint, {'background-color': ['config', 'optionA']});
+            assert.deepEqual(jsonB.layers[0]?.paint, {'background-color': ['config', 'optionB']});
         });
     });
 

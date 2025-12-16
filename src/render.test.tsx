@@ -12,7 +12,7 @@ import {Lights} from './components/Lights.js';
 import {AmbientLight} from './components/AmbientLight.js';
 import {DirectionalLight} from './components/DirectionalLight.js';
 import {FlatLight} from './components/FlatLight.js';
-import {Schema, useConfig} from './components/Schema.js';
+import {createSchema} from './components/Schema.js';
 import {VectorSource} from './components/VectorSource.js';
 import {GeoJSONSource} from './components/GeoJSONSource.js';
 import {RasterSource} from './components/RasterSource.js';
@@ -719,13 +719,13 @@ describe('render', () => {
 
         it('should render schema with options', () => {
             const json = render(
-                <Style>
-                    <Schema
-                        primaryColor={{default: ['literal', '#ff0000'], type: 'color'}}
-                        showLabels={{default: ['literal', true], type: 'boolean'}}
-                    >
-                        <BackgroundLayer id="bg" paint={{'background-color': '#000'}} />
-                    </Schema>
+                <Style
+                    schema={{
+                        primaryColor: {default: ['literal', '#ff0000'], type: 'color'},
+                        showLabels: {default: ['literal', true], type: 'boolean'}
+                    }}
+                >
+                    <BackgroundLayer id="bg" paint={{'background-color': '#000'}} />
                 </Style>
             );
 
@@ -735,13 +735,11 @@ describe('render', () => {
             });
         });
 
-        it('should render layers inside schema', () => {
+        it('should render layers inside style with schema', () => {
             const json = render(
-                <Style>
-                    <Schema primaryColor={{default: ['literal', '#ff0000'], type: 'color'}}>
-                        <VectorSource id="streets" url="mapbox://mapbox.mapbox-streets-v8" />
-                        <LineLayer id="roads" source="streets" source-layer="road" paint={{'line-color': '#000'}} />
-                    </Schema>
+                <Style schema={{primaryColor: {default: ['literal', '#ff0000'], type: 'color'}}}>
+                    <VectorSource id="streets" url="mapbox://mapbox.mapbox-streets-v8" />
+                    <LineLayer id="roads" source="streets" source-layer="road" paint={{'line-color': '#000'}} />
                 </Style>
             );
 
@@ -753,17 +751,19 @@ describe('render', () => {
         });
 
         it('should render config expressions in layer paint', () => {
+            const {schema, useConfig} = createSchema({
+                primaryColor: {default: ['literal', '#ff0000'], type: 'color'}
+            } as const);
+
             function RoadsLayer() {
                 const color = useConfig('primaryColor');
                 return <LineLayer id="roads" source="streets" source-layer="road" paint={{'line-color': color}} />;
             }
 
             const json = render(
-                <Style>
-                    <Schema primaryColor={{default: ['literal', '#ff0000'], type: 'color'}}>
-                        <VectorSource id="streets" url="mapbox://mapbox.mapbox-streets-v8" />
-                        <RoadsLayer />
-                    </Schema>
+                <Style schema={schema}>
+                    <VectorSource id="streets" url="mapbox://mapbox.mapbox-streets-v8" />
+                    <RoadsLayer />
                 </Style>
             );
 
@@ -777,19 +777,11 @@ describe('render', () => {
             assert.equal('schema' in json, false);
         });
 
-        it('should throw on duplicate schema', () => {
-            assert.throws(
-                () => render(
-                    <Style>
-                        <Schema primaryColor={{default: ['literal', '#ff0000']}} />
-                        <Schema showLabels={{default: ['literal', true]}} />
-                    </Style>
-                ),
-                {message: 'Only one <Schema> component allowed'}
-            );
-        });
+        it('should throw when useConfig is called outside Style with schema', () => {
+            const {useConfig} = createSchema({
+                primaryColor: {default: ['literal', '#ff0000'], type: 'color'}
+            } as const);
 
-        it('should throw when useConfig is called outside Schema', () => {
             function InvalidLayer() {
                 const color = useConfig('primaryColor');
                 return <LineLayer id="roads" source="streets" source-layer="road" paint={{'line-color': color}} />;
@@ -802,23 +794,26 @@ describe('render', () => {
                         <InvalidLayer />
                     </Style>
                 ),
-                {message: 'useSchema must be used within a <Schema> component'}
+                {message: 'useConfig must be used within a <Style schema={...}> component'}
             );
         });
 
         it('should throw when useConfig references undefined option', () => {
+            const {schema, useConfig} = createSchema({
+                primaryColor: {default: ['literal', '#ff0000'], type: 'color'}
+            } as const);
+
             function InvalidLayer() {
+                // @ts-expect-error - Testing runtime validation for nonexistent option
                 const color = useConfig('nonexistent');
                 return <LineLayer id="roads" source="streets" source-layer="road" paint={{'line-color': color}} />;
             }
 
             assert.throws(
                 () => render(
-                    <Style>
-                        <Schema primaryColor={{default: ['literal', '#ff0000']}}>
-                            <VectorSource id="streets" url="mapbox://mapbox.mapbox-streets-v8" />
-                            <InvalidLayer />
-                        </Schema>
+                    <Style schema={schema}>
+                        <VectorSource id="streets" url="mapbox://mapbox.mapbox-streets-v8" />
+                        <InvalidLayer />
                     </Style>
                 ),
                 {message: /Config option "nonexistent" is not defined in schema/}
@@ -827,30 +822,30 @@ describe('render', () => {
 
         it('should render schema with all option properties', () => {
             const json = render(
-                <Style>
-                    <Schema
-                        fontSize={{
+                <Style
+                    schema={{
+                        fontSize: {
                             default: ['literal', 14],
                             type: 'number',
                             minValue: 8,
                             maxValue: 24,
                             stepValue: 2
-                        }}
-                        theme={{
+                        },
+                        theme: {
                             default: ['literal', 'light'],
                             values: ['light', 'dark', 'auto']
-                        }}
-                        colors={{
+                        },
+                        colors: {
                             default: ['literal', ['#000', '#fff']],
                             array: true
-                        }}
-                        custom={{
+                        },
+                        custom: {
                             default: ['literal', 'value'],
                             metadata: {description: 'Custom option'}
-                        }}
-                    >
-                        <BackgroundLayer id="bg" paint={{'background-color': '#000'}} />
-                    </Schema>
+                        }
+                    }}
+                >
+                    <BackgroundLayer id="bg" paint={{'background-color': '#000'}} />
                 </Style>
             );
 
