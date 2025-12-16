@@ -1,11 +1,11 @@
 import React, {type ReactNode} from 'react';
-import {SchemaContext, type SchemaSpecification} from './Schema.js';
+import {SchemaContext} from './Schema.js';
+import type {StyleSpecification} from '@mapbox/mapbox-gl-style-spec/types.ts';
+import type {Prettify} from '../types.js';
 
-export type StyleProps = {
-    version?: number;
-    schema?: SchemaSpecification;
-    children?: ReactNode;
-};
+type StyleSpecificationProperties = 'version' | 'name' | 'metadata' | 'center' | 'zoom' | 'bearing' | 'pitch' | 'schema' | 'sprite' | 'glyphs' | 'transition' | 'projection';
+
+export type StyleProps = Prettify<Pick<StyleSpecification, StyleSpecificationProperties> & {children?: ReactNode}>;
 
 export function Style({version = 8, schema, children}: StyleProps): React.ReactElement {
     if (schema == null) {
