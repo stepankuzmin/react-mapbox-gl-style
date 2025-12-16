@@ -2,7 +2,7 @@ import {validate as validateStyle} from '@mapbox/mapbox-gl-style-spec';
 import {reconciler} from './reconciler.js';
 
 import type {ReactElement} from 'react';
-import type {StyleSpecification, SourcesSpecification, SourceSpecification, LayerSpecification, TerrainSpecification, FogSpecification, TransitionSpecification, ProjectionSpecification, LightsSpecification, SchemaSpecification} from '@mapbox/mapbox-gl-style-spec/types.ts';
+import type {StyleSpecification, SourcesSpecification, SourceSpecification, LayerSpecification, TerrainSpecification, FogSpecification, TransitionSpecification, ProjectionSpecification, LightsSpecification} from '@mapbox/mapbox-gl-style-spec/types.ts';
 import type {Node} from './reconciler.js';
 
 export function render(element: ReactElement): StyleSpecification {
@@ -52,7 +52,6 @@ export function render(element: ReactElement): StyleSpecification {
     let transition: TransitionSpecification | undefined;
     let projection: ProjectionSpecification | undefined;
     let lights: LightsSpecification[] | undefined;
-    let schema: SchemaSpecification | undefined;
 
     function processNode(node: Node): void {
         switch (node.type) {
@@ -97,16 +96,6 @@ export function render(element: ReactElement): StyleSpecification {
                 lights = node.children.map(lightNode => lightNode.props as LightsSpecification);
                 break;
             }
-            case 'schema': {
-                if (schema !== undefined) {
-                    throw new Error('Only one <Schema> component allowed');
-                }
-                schema = node.props as SchemaSpecification;
-                for (const schemaChild of node.children) {
-                    processNode(schemaChild);
-                }
-                break;
-            }
         }
     }
 
@@ -116,7 +105,6 @@ export function render(element: ReactElement): StyleSpecification {
 
     const style: StyleSpecification = {
         ...styleNode.props as StyleSpecification,
-        ...(schema !== undefined && {schema}),
         ...(transition !== undefined && {transition}),
         ...(projection !== undefined && {projection}),
         ...(fog !== undefined && {fog}),
