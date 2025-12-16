@@ -5,7 +5,7 @@ import type {Prettify} from '../types.js';
 
 type StyleSpecificationProperties = 'version' | 'name' | 'metadata' | 'center' | 'zoom' | 'bearing' | 'pitch' | 'schema' | 'sprite' | 'glyphs' | 'transition' | 'projection';
 
-export type StyleProps = Prettify<Pick<StyleSpecification, StyleSpecificationProperties> & {children?: ReactNode}>;
+export type StyleProps = Prettify<Partial<Pick<StyleSpecification, StyleSpecificationProperties>> & {children?: ReactNode}>;
 
 export function Style({version = 8, schema, children}: StyleProps): React.ReactElement {
     if (schema == null) {
