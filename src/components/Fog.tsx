@@ -1,5 +1,5 @@
 import React from 'react';
-import type {FogSpecification} from '@mapbox/mapbox-gl-style-spec/types.ts';
+import type {FogSpecification} from '@mapbox/mapbox-gl-style-spec';
 
 export type FogProps = FogSpecification;
 

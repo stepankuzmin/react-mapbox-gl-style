@@ -1,5 +1,5 @@
 import {createContext, useContext} from 'react';
-import type {SchemaSpecification, OptionSpecification} from '@mapbox/mapbox-gl-style-spec/types.ts';
+import type {SchemaSpecification, OptionSpecification} from '@mapbox/mapbox-gl-style-spec';
 
 export type {SchemaSpecification, OptionSpecification};
 

@@ -1,5 +1,5 @@
 import React from 'react';
-import type {TerrainSpecification} from '@mapbox/mapbox-gl-style-spec/types.ts';
+import type {TerrainSpecification} from '@mapbox/mapbox-gl-style-spec';
 
 export type TerrainProps = TerrainSpecification;
 

@@ -1,5 +1,5 @@
 import React from 'react';
-import type {TransitionSpecification} from '@mapbox/mapbox-gl-style-spec/types.ts';
+import type {TransitionSpecification} from '@mapbox/mapbox-gl-style-spec';
 
 export type TransitionProps = TransitionSpecification;
 

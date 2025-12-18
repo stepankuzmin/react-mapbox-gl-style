@@ -1,6 +1,6 @@
 import React from 'react';
 import {Layer} from './Layer.js';
-import type {ModelLayerSpecification} from '@mapbox/mapbox-gl-style-spec/types.ts';
+import type {ModelLayerSpecification} from '@mapbox/mapbox-gl-style-spec';
 import type {Prettify} from '../types.js';
 
 export type ModelLayerProps = Prettify<Omit<ModelLayerSpecification, 'type'>>;

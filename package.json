@@ -37,8 +37,8 @@
     "prepublishOnly": "npm test && npm run build"
   },
   "peerDependencies": {
-    "react": ">=18.0.0",
-    "@mapbox/mapbox-gl-style-spec": ">=14.0.0"
+    "@mapbox/mapbox-gl-style-spec": ">=14.17.0",
+    "react": ">=18.0.0"
   },
   "peerDependenciesMeta": {
     "@mapbox/mapbox-gl-style-spec": {
@@ -49,18 +49,18 @@
     "react-reconciler": "^0.33.0"
   },
   "devDependencies": {
-    "@mapbox/mapbox-gl-style-spec": "^14.17.0",
+    "@mapbox/mapbox-gl-style-spec": "^14.18.0-beta.1",
     "@stylistic/eslint-plugin": "^5.6.1",
     "@types/geojson": "^7946.0.16",
-    "@types/node": "^25.0.1",
+    "@types/node": "^25.0.3",
     "@types/react": "^19.2.7",
     "@types/react-reconciler": "^0.32.3",
     "eslint": "^9.39.2",
     "react": "^19.2.3",
-    "tsdown": "^0.17.3",
+    "tsdown": "^0.18.1",
     "tsx": "^4.21.0",
     "typescript": "^5.9.3",
-    "typescript-eslint": "^8.49.0"
+    "typescript-eslint": "^8.50.0"
   },
   "files": [
     "dist",

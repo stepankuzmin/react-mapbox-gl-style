@@ -1,6 +1,6 @@
 import React, {type ReactNode} from 'react';
 import {SchemaContext} from './Schema.js';
-import type {StyleSpecification} from '@mapbox/mapbox-gl-style-spec/types.ts';
+import type {StyleSpecification} from '@mapbox/mapbox-gl-style-spec';
 import type {Prettify} from '../types.js';
 
 type StyleSpecificationProperties = 'version' | 'name' | 'metadata' | 'center' | 'zoom' | 'bearing' | 'pitch' | 'schema' | 'sprite' | 'glyphs' | 'transition' | 'projection';

@@ -1,6 +1,6 @@
 import React from 'react';
 import {Source} from './Source.js';
-import type {RasterSourceSpecification} from '@mapbox/mapbox-gl-style-spec/types.ts';
+import type {RasterSourceSpecification} from '@mapbox/mapbox-gl-style-spec';
 import type {Prettify, RemoveIndexSignature} from '../types.js';
 
 export type RasterSourceProps = Prettify<{id: string} & Omit<RemoveIndexSignature<RasterSourceSpecification>, 'type'>>;

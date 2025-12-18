@@ -1,5 +1,5 @@
 import React from 'react';
-import type {ProjectionSpecification} from '@mapbox/mapbox-gl-style-spec/types.ts';
+import type {ProjectionSpecification} from '@mapbox/mapbox-gl-style-spec';
 
 export type ProjectionProps = ProjectionSpecification;
 

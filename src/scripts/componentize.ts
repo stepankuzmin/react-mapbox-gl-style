@@ -2,7 +2,7 @@
 
 import fs from 'fs';
 import path from 'path';
-import type {StyleSpecification, LayerSpecification} from '@mapbox/mapbox-gl-style-spec/types.ts';
+import type {StyleSpecification, LayerSpecification} from '@mapbox/mapbox-gl-style-spec';
 
 interface LayerGroup {
     group: string | null;
@@ -23,11 +23,16 @@ const componentName = basename.charAt(0).toUpperCase() + basename.slice(1);
 
 const style = JSON.parse(fs.readFileSync(stylePath, 'utf8')) as StyleSpecification;
 
+// Helper to quote a string with single quotes
+function singleQuote(str: string): string {
+    return `'${str.replace(/\\/g, '\\\\').replace(/'/g, '\\\'')}'`;
+}
+
 // Helper to serialize a value with arrays inlined
 function serializeValue(value: JsonValue, indent = 0): string {
     if (value === null) return 'null';
     if (typeof value === 'boolean' || typeof value === 'number') return String(value);
-    if (typeof value === 'string') return JSON.stringify(value);
+    if (typeof value === 'string') return singleQuote(value);
     if (Array.isArray(value)) {
         // Add spaces after commas, but not inside strings
         const json = JSON.stringify(value);
@@ -35,8 +40,13 @@ function serializeValue(value: JsonValue, indent = 0): string {
         let inString = false;
         for (let i = 0; i < json.length; i++) {
             const char = json[i];
-            if (char === '"' && json[i - 1] !== '\\') inString = !inString;
-            result += char;
+            if (char === '"' && json[i - 1] !== '\\') {
+                inString = !inString;
+                result += '\'';
+            }
+            else {
+                result += char;
+            }
             if (char === ',' && !inString) result += ' ';
         }
         return result;
@@ -46,11 +56,11 @@ function serializeValue(value: JsonValue, indent = 0): string {
     const entries = Object.entries(value);
     if (entries.length === 0) return '{}';
 
-    const innerIndent = ' '.repeat(indent + 2);
+    const innerIndent = ' '.repeat(indent + 4);
     const closingIndent = ' '.repeat(indent);
     const lines = entries.map(([k, v]) => {
-        const serializedValue = serializeValue(v, indent + 2);
-        return `${innerIndent}${JSON.stringify(k)}: ${serializedValue}`;
+        const serializedValue = serializeValue(v, indent + 4);
+        return `${innerIndent}${singleQuote(k)}: ${serializedValue}`;
     });
     return `{\n${lines.join(',\n')}\n${closingIndent}}`;
 }
@@ -60,7 +70,7 @@ function formatProps(obj: Record<string, unknown>, propsIndent: number): string[
     const props: string[] = [];
     for (const [key, value] of Object.entries(obj)) {
         if (typeof value === 'string') {
-            props.push(`${key}="${value.replace(/"/g, '\\"')}"`);
+            props.push(`${key}='${value.replace(/'/g, '\\\'')}'`);
         }
         else {
             props.push(`${key}={${serializeValue(value as JsonValue, propsIndent)}}`);
@@ -269,7 +279,7 @@ for (const key of stylePropsKeys) {
     const value = style[key as keyof StyleSpecification];
     if (value !== undefined) {
         if (typeof value === 'string') {
-            styleProps.push(`${key}="${value.replace(/"/g, '\\"')}"`);
+            styleProps.push(`${key}='${value.replace(/'/g, '\\\'')}'`);
         }
         else {
             styleProps.push(`${key}={${serializeValue(value as JsonValue, 12)}}`);

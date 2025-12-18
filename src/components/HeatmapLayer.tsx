@@ -1,6 +1,6 @@
 import React from 'react';
 import {Layer} from './Layer.js';
-import type {HeatmapLayerSpecification} from '@mapbox/mapbox-gl-style-spec/types.ts';
+import type {HeatmapLayerSpecification} from '@mapbox/mapbox-gl-style-spec';
 import type {Prettify} from '../types.js';
 
 export type HeatmapLayerProps = Prettify<Omit<HeatmapLayerSpecification, 'type'>>;
